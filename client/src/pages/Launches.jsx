@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, eur, fdate, ftime, todayISO } from '../api.js';
 import { useData, usePolling, Modal, Field, Badge, ClientPicker, CHANNELS, Empty, ErrorBox, useToast } from '../ui.jsx';
+import { AuthBadge, DocStatus } from '../docs.jsx';
 
 const addDays = (iso, n) => {
   const d = new Date(iso + 'T12:00:00');
@@ -111,6 +112,7 @@ function QItem({ l, pos, children }) {
           {l.launched_at && ` · botada ${ftime(l.launched_at)}`}
           {l.returned_at && ` · retirada ${ftime(l.returned_at)}`}
         </div>
+        <span className="who">Viene: {l.authorized_name ? <>{l.authorized_name} (autorizado{l.authorized_dni ? `, ${l.authorized_dni}` : ''}) {l.authorized_state !== 'vigente' && <AuthBadge state={l.authorized_state} />}</> : 'el titular'}</span>
         {l.notes && <div className="qmeta">📝 {l.notes}</div>}
         {l.overdue > 0 && <div className="debt-flag">⚠ Debe {eur(l.overdue)} vencidos: según contrato no puede solicitar botada</div>}
       </div>
@@ -124,11 +126,13 @@ function NewLaunch({ date, onClose, onSaved }) {
   const clients = useData(() => api.get('/clients'));
   const boats = useData(() => api.get('/boats'));
   const now = new Date();
-  const [f, setF] = useState({ client_id: null, boat_id: '', desired_date: date, desired_time: `${String(Math.min(now.getHours() + 4, 19)).padStart(2, '0')}:00`, channel: 'telefono', requested_by: 'Titular', notes: '' });
+  const [f, setF] = useState({ client_id: null, boat_id: '', desired_date: date, desired_time: `${String(Math.min(now.getHours() + 4, 19)).padStart(2, '0')}:00`, channel: 'telefono', requested_by: 'Titular', authorized_id: null, notes: '' });
   const [err, setErr] = useState('');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const myBoats = (boats.data || []).filter((b) => b.client_id === f.client_id);
   const client = (clients.data || []).find((c) => c.id === f.client_id);
+  const auths = useData(() => (f.client_id ? api.get(`/clients/${f.client_id}`).then((c) => c.authorized) : Promise.resolve([])), [f.client_id]);
+  const chosen = (auths.data || []).find((a) => a.id === Number(f.authorized_id));
   const save = async () => {
     try { onSaved(await api.post('/launches', { ...f, boat_id: f.boat_id || myBoats[0]?.id })); }
     catch (e) { setErr(e.message); }
@@ -139,7 +143,7 @@ function NewLaunch({ date, onClose, onSaved }) {
       <ErrorBox error={err} />
       <div className="form-grid">
         <Field label="Cliente" span={2}>
-          <ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ ...f, client_id: id, boat_id: '' })} autoFocus />
+          <ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ ...f, client_id: id, boat_id: '', authorized_id: null })} autoFocus />
         </Field>
         {client?.overdue > 0 && <div className="warn-box span-2" style={{ gridColumn: '1/-1' }}>Este cliente tiene {eur(client.overdue)} vencidos. Según el contrato, solo puede pedir botada si está al corriente de pago.</div>}
         {myBoats.length > 1 && (
@@ -154,7 +158,17 @@ function NewLaunch({ date, onClose, onSaved }) {
         <Field label="Canal">
           <select value={f.channel} onChange={set('channel')}>{Object.entries(CHANNELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </Field>
-        <Field label="Quién lo pide"><input value={f.requested_by} onChange={set('requested_by')} placeholder="Titular / usuario autorizado" /></Field>
+        <Field label="Quién viene a navegar">
+          <select value={f.authorized_id || ''} onChange={(e) => setF({ ...f, authorized_id: e.target.value ? Number(e.target.value) : null })}>
+            <option value="">El titular</option>
+            {(auths.data || []).filter((a) => a.state !== 'revocada').map((a) => <option key={a.id} value={a.id}>{a.name}{a.state !== 'vigente' ? ' ⚠' : ''}</option>)}
+          </select>
+        </Field>
+        {chosen && (chosen.state !== 'vigente' || chosen.docs.missing.length || chosen.docs.expired.length) ? (
+          <div className="warn-box" style={{ gridColumn: '1/-1' }}>
+            <b>{chosen.name}</b>: <AuthBadge state={chosen.state} /> <DocStatus docs={chosen.docs} />
+          </div>
+        ) : null}
         <Field label="Notas" span={2}><input value={f.notes} onChange={set('notes')} placeholder="Ej.: quiere la moto en el agua, repostar…" /></Field>
       </div>
     </Modal>

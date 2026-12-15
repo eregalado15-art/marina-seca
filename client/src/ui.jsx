@@ -93,6 +93,7 @@ export const STATUS_LABEL = {
   disponible: 'Disponible', bloqueada: 'Bloqueada', propia: 'Propia', taller: 'Taller',
 };
 const STATUS_KIND = {
+  good: 'good', warn: 'warn', bad: 'bad', muted: 'muted',
   pagado: 'good', firmado: 'good', finalizada: 'good', cerrada: 'good', finalizado: 'good',
   parcial: 'warn', enviado: 'warn', confirmada: 'info', en_agua: 'info', en_curso: 'warn', borrador: 'muted',
   info: 'info', pendiente: 'warn', abierta: 'bad', no_presentado: 'bad', anulado: 'muted', cancelado: 'muted', cancelada: 'muted',

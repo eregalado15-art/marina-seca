@@ -2,7 +2,23 @@
 // Con SEED_DEMO=1 añade clientes, contratos, pagos, incidencias y botadas FICTICIOS para enseñar la app.
 import fs from 'node:fs';
 import bcrypt from 'bcryptjs';
+import path from 'node:path';
 import { db, setSetting, getSetting, tx } from './db.js';
+import { syncDocsComplete } from './docs.js';
+
+// PDF mínimo de ejemplo para la documentación de la demo
+function samplePdf(text) {
+  const t = text.replace(/[()\\]/g, '');
+  const content = `BT /F1 18 Tf 60 760 Td (${t}) Tj 0 -30 Td /F1 12 Tf (Documento de ejemplo - datos ficticios de demostracion) Tj ET`;
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+  let out = '%PDF-1.4\n'; const offs = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const x = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
+  return Buffer.from(out, 'latin1');
+}
 
 const clauses = fs.readFileSync(new URL('./default-clauses.md', import.meta.url), 'utf8');
 
@@ -125,7 +141,7 @@ export function seedDemo() {
   const insItem = db.prepare('INSERT INTO contract_items(contract_id,product_id,description,quantity,unit_price) VALUES(?,?,?,?,?)');
   const insCharge = db.prepare(`INSERT INTO charges(client_id,contract_id,product_id,boat_id,concept,amount,issue_date,due_date,invoice_number,invoiced,sent,status,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,1)`);
   const insPay = db.prepare('INSERT INTO payments(charge_id,amount,date,method,created_by) VALUES(?,?,?,?,1)');
-  const insAuth = db.prepare('INSERT INTO authorized_users(client_id,name,dni,phone,relation) VALUES(?,?,?,?,?)');
+  const insAuth = db.prepare(`INSERT INTO authorized_users(client_id,name,dni,phone,relation,signed_doc,license,valid_to,valid_from,status,created_at) VALUES(?,?,?,?,?,?,?,?,'${season}-01-01','activo',datetime('now'))`);
 
   let inv = 1, dryIdx = 0, platIdx = 0, inIdx = 0;
   tx(() => {
@@ -141,7 +157,7 @@ export function seedDemo() {
         wa: r() > 0.4 ? 1 : 0, pm: pick(['transferencia', 'domiciliacion', 'tarjeta']),
         iban: 'ES00 0000 0000 0000 0000 0000',
       }).lastInsertRowid;
-      if (r() > 0.6) insAuth.run(cid, `${pick(FIRST)} ${ln.split(' ')[0]}`, String(20000000 + Math.floor(r() * 7e7)) + 'X', '6' + String(Math.floor(r() * 1e8)).padStart(8, '0'), pick(['Hijo/a', 'Pareja', 'Amigo/a', 'Hermano/a']));
+      if (r() > 0.55) insAuth.run(cid, `${pick(FIRST)} ${ln.split(' ')[0]}`, String(20000000 + Math.floor(r() * 7e7)) + 'X', '6' + String(Math.floor(r() * 1e8)).padStart(8, '0'), pick(['Hijo/a', 'Pareja', 'Amigo/a', 'Hermano/a']), r() > 0.25 ? 1 : 0, pick(['PNB', 'PER', 'Licencia de navegación', 'Patrón de moto náutica B']), r() > 0.85 ? `${season}-09-30` : null);
 
       const planCode = pick(['ANUAL', 'ANUAL', 'ANUAL', 'TEMPORADA', 'TEMPORADA', 'ANUAL_PLAT', 'TEMP_PLAT']);
       const usePlat = planCode.includes('PLAT') && platIdx < plat.length;
@@ -227,7 +243,32 @@ export function seedDemo() {
         insL.run(c.id, c.boat_id, 'Titular', req.toISOString().replace('T', ' ').slice(0, 19), date, `${10 + k}:${pick(['00', '30'])}`, pick(['telefono', 'whatsapp', 'presencial']), offset === 0 && k < 2 ? 'en_agua' : offset === 0 && k < 4 ? 'confirmada' : 'pendiente', offset === 0 && k < 2 ? req.toISOString().replace('T', ' ').slice(0, 16) : null, null);
       }
     }
+    // Documentación de ejemplo (solo con almacenamiento en disco)
+    if ((process.env.STORAGE || 'disk') === 'disk') {
+      const dir = path.resolve(process.env.UPLOAD_DIR || 'data/uploads');
+      const insDoc = db.prepare('INSERT INTO documents(owner_type,boat_id,client_id,authorized_id,type,title,filename,mime,size,storage_key,expires_at,uploaded_by) VALUES(?,?,?,?,?,?,?,?,?,?,?,1)');
+      const put = (owner, ids, type, label, exp) => {
+        const buf = samplePdf(label);
+        const key = `${owner}/${ids[0] || ids[2] || ids[1]}/demo-${type}-${Math.floor(r() * 1e9)}.pdf`;
+        fs.mkdirSync(path.dirname(path.join(dir, key)), { recursive: true });
+        fs.writeFileSync(path.join(dir, key), buf);
+        insDoc.run(owner, ids[0], ids[1], ids[2], type, null, `${type}.pdf`, 'application/pdf', buf.length, key, exp);
+      };
+      const year = (n) => `${season + n}-${String(1 + Math.floor(r() * 12)).padStart(2, '0')}-15`;
+      for (const b of db.prepare("SELECT b.id, b.client_id FROM boats b JOIN clients c ON c.id=b.client_id WHERE c.kind!='propia'").all()) {
+        if (r() > 0.04) put('boat', [b.id, b.client_id, null], 'permiso_navegacion', 'Permiso de navegacion', year(r() > 0.05 ? 3 : -1));
+        if (r() > 0.06) put('boat', [b.id, b.client_id, null], 'seguro', 'Poliza de seguro', r() > 0.15 ? year(1) : `${season}-12-${String(20 + Math.floor(r() * 9)).padStart(2, '0')}`);
+        if (r() > 0.03) put('client', [null, b.client_id, null], 'dni_propietario', 'DNI del propietario', year(5));
+        if (r() > 0.08) put('client', [null, b.client_id, null], 'licencia_propietario', 'Licencia de navegacion', year(8));
+      }
+      for (const a of db.prepare('SELECT id, client_id, signed_doc FROM authorized_users').all()) {
+        if (r() > 0.07) put('authorized', [null, a.client_id, a.id], 'dni_autorizado', 'DNI del autorizado', year(4));
+        if (r() > 0.12) put('authorized', [null, a.client_id, a.id], 'licencia_autorizado', 'Licencia del autorizado', year(6));
+        if (a.signed_doc) put('authorized', [null, a.client_id, a.id], 'autorizacion_firmada', 'Autorizacion firmada', null);
+      }
+    }
   })();
+  for (const b of db.prepare('SELECT id FROM boats').all()) syncDocsComplete(b.id);
   console.log('Datos demo (ficticios) creados.');
 }
 

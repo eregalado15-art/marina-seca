@@ -9,6 +9,8 @@ Web app para gestionar una marina seca de motos acuáticas. Sustituye al Excel d
 | **Inicio** | Resumen del día: botadas en cola, motos en el agua, plazas libres, deuda vencida, contratos sin firmar y actividad del equipo. |
 | **Botadas** | Cola de solicitudes de uso de la embarcación por día, **ordenada por hora de petición**. Estados: pendiente, confirmada, en el agua, retirada, no presentado (con penalización opcional de 50 €) y anulada. Avisa si el cliente tiene deuda vencida (según contrato, no puede pedir botada). |
 | **Clientes** | Búsqueda por nombre, DNI, teléfono, email, matrícula, HIN o plaza. **Alta rápida**: cliente, embarcación, plaza y contrato en un solo formulario. Ficha con embarcaciones, autorizados, contratos, cargos, incidencias y botadas. |
+| **Autorizados** | Autorizaciones a terceros: quién puede usar cada embarcación, con DNI, titulación, embarcación concreta o todas, fechas de validez, firma del titular y revocación. Al superar los usuarios incluidos genera el cargo de «Usuario adicional». En la cola de botadas se elige quién viene y se avisa si su autorización no está vigente o le falta documentación. Salen en el Anexo I del contrato. |
+| **Documentación** | Archivos (PDF o foto, también con la cámara del móvil) por embarcación (permiso de navegación, seguro…), propietario (DNI, licencia…) y autorizado (DNI, licencia, autorización firmada), con fecha de caducidad. Lista de lo que falta, está caducado o caduca en 30 días. Marca sola la «documentación completa» del contrato. |
 | **Plazas** | Mapa por zonas, configurable por el administrador: crear zonas (marina seca, indoor, plataforma…), añadir plazas en bloque (prefijo + rango), renombrarlas, marcarlas como propias, taller o bloqueadas. |
 | **Contratos** | Contrato por temporada con plan + servicios adicionales + líneas libres. **PDF generado a partir de la plantilla de la marina**, con datos rellenados, casillas marcadas, dibujos de inspección, cláusulas, Anexo I (autorizados) y Anexo II (domiciliación). También se puede descargar en blanco. |
 | **Cobros** | Cargos (cuota del contrato, servicios extra, penalizaciones) con facturado/enviado/pagado, cobros parciales y forma de pago. |
@@ -50,6 +52,10 @@ npm run import:excel -- /ruta/EXCEL_MARINA_SECA_2026.xlsx --season 2026         
 Lee la hoja `BBDD` (una fila por CASILLA) y crea plazas, clientes (sin duplicar por DNI), embarcaciones, autorizados, contratos con sus líneas (plan, indoor, lavado, taquilla, plataforma, pack completo) y, según FACTURADO / FAC.PAGADA, los cargos y pagos. Las filas `PROPIA` quedan como plazas propias; las `LIBRE`, como libres. Si el TOTAL del Excel no coincide con la suma (descuentos), añade una línea de ajuste.
 
 > Los ficheros `.xlsx` y `.docx` están en `.gitignore`: no subas datos reales de clientes al repositorio.
+
+### Almacenamiento de archivos
+
+Por defecto los documentos se guardan en `server/data/uploads` (cámbialo con `UPLOAD_DIR`, que en producción debe apuntar a un disco persistente). Para S3 o compatibles (AWS, Cloudflare R2, Backblaze, MinIO): `STORAGE=s3`, `S3_BUCKET`, `S3_REGION` (o `auto`), `S3_ENDPOINT` si no es AWS, `S3_ACCESS_KEY_ID` y `S3_SECRET_ACCESS_KEY`. En la demo gratuita de Render los archivos se pierden al reiniciar.
 
 ## Arquitectura
 

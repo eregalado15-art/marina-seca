@@ -224,6 +224,48 @@ CREATE INDEX IF NOT EXISTS idx_launch_date ON launch_requests(desired_date, requ
 CREATE INDEX IF NOT EXISTS idx_boats_client ON boats(client_id);
 `);
 
+db.exec(`
+-- Documentación: archivos de embarcaciones, propietarios y autorizados
+CREATE TABLE IF NOT EXISTS documents (
+  id INTEGER PRIMARY KEY,
+  owner_type TEXT NOT NULL CHECK (owner_type IN ('boat','client','authorized')),
+  boat_id INTEGER REFERENCES boats(id) ON DELETE CASCADE,
+  client_id INTEGER REFERENCES clients(id) ON DELETE CASCADE,
+  authorized_id INTEGER REFERENCES authorized_users(id) ON DELETE CASCADE,
+  type TEXT NOT NULL,
+  title TEXT,
+  number TEXT,
+  filename TEXT NOT NULL,
+  mime TEXT,
+  size INTEGER,
+  storage_key TEXT NOT NULL,
+  expires_at TEXT,
+  notes TEXT,
+  uploaded_by INTEGER REFERENCES users(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_docs_boat ON documents(boat_id);
+CREATE INDEX IF NOT EXISTS idx_docs_client ON documents(client_id);
+CREATE INDEX IF NOT EXISTS idx_docs_auth ON documents(authorized_id);
+`);
+
+// ---------- Migraciones ligeras (columnas añadidas después de la v0.1) ----------
+const addColumn = (table, col, def) => {
+  if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+};
+// Autorizaciones a terceros: personas autorizadas por el titular a usar su embarcación
+addColumn('authorized_users', 'boat_id', 'INTEGER REFERENCES boats(id) ON DELETE SET NULL'); // null = todas sus embarcaciones
+addColumn('authorized_users', 'address', 'TEXT');
+addColumn('authorized_users', 'license', 'TEXT');             // titulación náutica
+addColumn('authorized_users', 'valid_from', 'TEXT');
+addColumn('authorized_users', 'valid_to', 'TEXT');            // null = periodo indefinido
+addColumn('authorized_users', 'signed_doc', 'INTEGER DEFAULT 0'); // autorización firmada + copia DNI entregadas
+addColumn('authorized_users', 'status', "TEXT DEFAULT 'activo'"); // activo | revocado
+addColumn('authorized_users', 'notes', 'TEXT');
+addColumn('authorized_users', 'charge_id', 'INTEGER REFERENCES charges(id) ON DELETE SET NULL');
+addColumn('authorized_users', 'created_at', 'TEXT');
+addColumn('launch_requests', 'authorized_id', 'INTEGER REFERENCES authorized_users(id) ON DELETE SET NULL');
+
 export const getSetting = (key, def = null) => {
   const r = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
   return r ? r.value : def;

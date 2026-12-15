@@ -19,6 +19,8 @@ export default function Dashboard() {
         <Stat label="Botadas pendientes hoy" value={(lt.pendiente || 0) + (lt.confirmada || 0)} sub={`${lt.en_agua || 0} motos en el agua`} onClick={() => nav('/botadas')} />
         <Stat label="Plazas libres" value={free} sub={`Ocupación ${occ}% · ${d.spaces.total} plazas`} onClick={() => nav('/plazas')} />
         <Stat label="Incidencias abiertas" value={d.open_incidents} tone={d.open_incidents ? 'bad' : ''} onClick={() => nav('/incidencias')} />
+        <Stat label="Documentación pendiente" value={d.docs_issues} sub="Falta o está caducada" tone={d.docs_issues ? 'bad' : ''} onClick={() => nav('/documentacion')} />
+        <Stat label="Autorizaciones sin firmar / caducadas" value={d.auth_pending} onClick={() => nav('/autorizados')} />
         <Stat label="Clientes activos" value={d.clients} onClick={() => nav('/clientes')} />
       </div>
       <h3>Dinero</h3>

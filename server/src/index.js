@@ -7,6 +7,9 @@ import bcrypt from 'bcryptjs';
 import { db, getSetting, setSetting, tx } from './db.js';
 import { seedBase, seedDemo } from './seed.js';
 import { contractPdf } from './pdf.js';
+import multer from 'multer';
+import { storage } from './storage.js';
+import { DOC_TYPES, DOC_TYPE, boatCompliance, authorizedCompliance, complianceReport, syncDocsComplete, syncClientBoats } from './docs.js';
 
 seedBase();
 if (process.env.SEED_DEMO) seedDemo();
@@ -44,14 +47,14 @@ function update(table, id, data) {
 const F = {
   clients: ['kind', 'first_name', 'last_name', 'dni', 'address', 'email', 'phone', 'emergency1', 'emergency2', 'comm_email', 'comm_whatsapp', 'payment_method', 'bank', 'iban', 'swift', 'notes', 'active'],
   boats: ['client_id', 'space_id', 'brand', 'model', 'registration', 'hin', 'engine_number', 'hours', 'accessories', 'winter_state', 'damages', 'market_value', 'notes', 'active'],
-  authorized_users: ['client_id', 'name', 'dni', 'phone', 'email', 'relation', 'extra'],
+  authorized_users: ['client_id', 'boat_id', 'name', 'dni', 'phone', 'email', 'address', 'relation', 'license', 'valid_from', 'valid_to', 'signed_doc', 'status', 'extra', 'notes'],
   zones: ['name', 'color', 'sort'],
   spaces: ['zone_id', 'code', 'label', 'status', 'notes', 'active'],
   products: ['category', 'code', 'name', 'description', 'price', 'unit', 'vat_included', 'zone_id', 'active', 'sort'],
   contracts: ['number', 'client_id', 'boat_id', 'space_id', 'season', 'start_date', 'end_date', 'status', 'docs_complete', 'signed_at', 'payment_method', 'billing_notes'],
   charges: ['client_id', 'contract_id', 'product_id', 'boat_id', 'concept', 'amount', 'issue_date', 'due_date', 'invoice_number', 'invoiced', 'sent', 'status', 'notes'],
   incidents: ['client_id', 'boat_id', 'date', 'type', 'title', 'description', 'cost', 'status', 'notified'],
-  launch_requests: ['client_id', 'boat_id', 'requested_by', 'desired_date', 'desired_time', 'channel', 'status', 'notes'],
+  launch_requests: ['client_id', 'boat_id', 'authorized_id', 'requested_by', 'desired_date', 'desired_time', 'channel', 'status', 'notes'],
 };
 
 // Saldo: importe de cargos no anulados menos pagos
@@ -81,6 +84,22 @@ function debtorsQuery(graceDays = 0) {
 const clientDebt = (clientId) => db.prepare(`
   SELECT COALESCE(SUM(ch.amount - COALESCE((SELECT SUM(amount) FROM payments p WHERE p.charge_id=ch.id),0)),0) overdue
   FROM charges ch WHERE ch.client_id=? AND ch.status IN ('pendiente','parcial') AND ch.due_date < date('now')`).get(clientId).overdue;
+
+// ---------------- autorizaciones a terceros ----------------
+// Estado calculado: vigente | pendiente_firma | caducada | futura | revocada
+const AUTH_STATE_SQL = `CASE
+    WHEN a.status = 'revocado' THEN 'revocada'
+    WHEN a.valid_to IS NOT NULL AND a.valid_to < date('now') THEN 'caducada'
+    WHEN a.valid_from IS NOT NULL AND a.valid_from > date('now') THEN 'futura'
+    WHEN COALESCE(a.signed_doc,0) = 0 THEN 'pendiente_firma'
+    ELSE 'vigente' END`;
+const AUTH_SQL = `SELECT a.*, ${AUTH_STATE_SQL} state,
+    c.first_name || ' ' || COALESCE(c.last_name,'') client_name, c.phone client_phone,
+    COALESCE(b.brand,'') || ' ' || COALESCE(b.model,'') || CASE WHEN b.registration IS NOT NULL THEN ' · ' || b.registration ELSE '' END boat_name,
+    (SELECT COUNT(*) FROM launch_requests l WHERE l.authorized_id=a.id AND l.status IN ('finalizada','en_agua')) launches
+  FROM authorized_users a JOIN clients c ON c.id=a.client_id LEFT JOIN boats b ON b.id=a.boat_id`;
+const authState = (id) => db.prepare(AUTH_SQL + ' WHERE a.id=?').get(id);
+const AUTH_STATE_LABEL = { pendiente_firma: 'sin la autorización firmada', caducada: 'con la autorización caducada', futura: 'con una autorización que aún no ha empezado', revocada: 'con la autorización revocada' };
 
 // ---------------- autenticación ----------------
 const COOKIE = 'marina_sess';
@@ -212,8 +231,8 @@ app.get('/api/clients/:id', wrap((req, res) => {
   const id = req.params.id;
   const c = db.prepare('SELECT * FROM clients WHERE id=?').get(id);
   if (!c) return bad(res, 'No encontrado', 404);
-  c.boats = db.prepare('SELECT b.*, s.code space_code FROM boats b LEFT JOIN spaces s ON s.id=b.space_id WHERE b.client_id=? ORDER BY b.active DESC, b.id').all(id);
-  c.authorized = db.prepare('SELECT * FROM authorized_users WHERE client_id=?').all(id);
+  c.boats = db.prepare('SELECT b.*, s.code space_code FROM boats b LEFT JOIN spaces s ON s.id=b.space_id WHERE b.client_id=? ORDER BY b.active DESC, b.id').all(id).map((b) => ({ ...b, docs: boatCompliance(b) }));
+  c.authorized = db.prepare(AUTH_SQL + ' WHERE a.client_id=? ORDER BY a.status, a.id').all(id).map((a) => ({ ...a, docs: authorizedCompliance(a.id) }));
   c.contracts = db.prepare(`SELECT k.*, s.code space_code, (SELECT SUM(quantity*unit_price) FROM contract_items i WHERE i.contract_id=k.id) total
                             FROM contracts k LEFT JOIN spaces s ON s.id=k.space_id WHERE k.client_id=? ORDER BY k.season DESC, k.id DESC`).all(id);
   c.charges = db.prepare(CHARGE_SQL + ' WHERE ch.client_id=? ORDER BY ch.issue_date DESC').all(id);
@@ -247,8 +266,49 @@ app.delete('/api/clients/:id', adminOnly, wrap((req) => {
   return { ok: true };
 }));
 
-app.post('/api/authorized', wrap((req) => ({ id: insert('authorized_users', pickFields(req.body, F.authorized_users)) })));
-app.delete('/api/authorized/:id', wrap((req) => { db.prepare('DELETE FROM authorized_users WHERE id=?').run(req.params.id); return { ok: true }; }));
+app.get('/api/authorized', wrap((req) => {
+  const q = `%${(req.query.q || '').trim()}%`;
+  const rows = db.prepare(AUTH_SQL + ` WHERE (a.name || ' ' || COALESCE(a.dni,'') || ' ' || COALESCE(a.phone,'') || ' ' || c.first_name || ' ' || COALESCE(c.last_name,'') || ' ' || COALESCE(b.registration,'')) LIKE ?
+    ORDER BY c.first_name, c.last_name, a.id`).all(q);
+  const withDocs = rows.map((r) => ({ ...r, docs: authorizedCompliance(r.id) }));
+  if (req.query.state === 'sin_documentos') return withDocs.filter((r) => r.state !== 'revocada' && (r.docs.missing.length || r.docs.expired.length));
+  return req.query.state ? withDocs.filter((r) => r.state === req.query.state) : withDocs;
+}));
+app.get('/api/authorized/:id', wrap((req, res) => authState(req.params.id) || bad(res, 'No encontrado', 404)));
+// Alta de autorizado. Si supera los usuarios incluidos en el plan, se marca como extra y se genera el cargo de "Usuario adicional".
+app.post('/api/authorized', wrap((req, res) => {
+  const d = pickFields(req.body, F.authorized_users);
+  if (!d.client_id || !d.name) return bad(res, 'Cliente y nombre obligatorios');
+  d.status = d.status || 'activo';
+  d.valid_from = d.valid_from || today();
+  d.created_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
+  const included = Number(getSetting('included_users') || 2);
+  const result = tx(() => {
+    const id = insert('authorized_users', d);
+    // El titular cuenta como uno de los usuarios incluidos
+    const active = db.prepare("SELECT COUNT(*) n FROM authorized_users WHERE client_id=? AND status!='revocado' AND (valid_to IS NULL OR valid_to >= date('now'))").get(d.client_id).n;
+    let charged = null;
+    const isExtra = req.body.extra !== undefined ? !!req.body.extra : active + 1 > included;
+    if (isExtra) {
+      db.prepare('UPDATE authorized_users SET extra=1 WHERE id=?').run(id);
+      const p = db.prepare("SELECT * FROM products WHERE code='USUARIO_EXTRA' AND active=1").get();
+      if (p && req.body.charge !== false) {
+        const chId = insert('charges', { client_id: d.client_id, boat_id: d.boat_id || null, product_id: p.id, concept: `${p.name}: ${d.name}`, amount: p.price, issue_date: today(), due_date: new Date(Date.now() + 15 * 864e5).toISOString().slice(0, 10), created_by: req.user.id });
+        db.prepare('UPDATE authorized_users SET charge_id=? WHERE id=?').run(chId, id);
+        charged = p.price;
+      }
+    }
+    return { id, extra: isExtra, charged };
+  })();
+  log(req, 'autoriza a tercero', 'authorized_users', result.id);
+  return result;
+}));
+app.put('/api/authorized/:id', wrap((req) => {
+  update('authorized_users', req.params.id, pickFields(req.body, F.authorized_users));
+  log(req, req.body.status === 'revocado' ? 'revoca autorización' : 'edita autorización', 'authorized_users', +req.params.id);
+  return { ok: true };
+}));
+app.delete('/api/authorized/:id', adminOnly, wrap((req) => { db.prepare('DELETE FROM authorized_users WHERE id=?').run(req.params.id); return { ok: true }; }));
 
 // ---------------- embarcaciones ----------------
 app.get('/api/boats', wrap(() => db.prepare(`SELECT b.*, s.code space_code, c.first_name || ' ' || COALESCE(c.last_name,'') client_name
@@ -278,7 +338,7 @@ const contractFull = (id) => {
   k.total = k.items.reduce((s, i) => s + i.quantity * i.unit_price, 0);
   k.client = db.prepare('SELECT * FROM clients WHERE id=?').get(k.client_id);
   k.boat = k.boat_id ? db.prepare('SELECT * FROM boats WHERE id=?').get(k.boat_id) : null;
-  k.authorized = db.prepare('SELECT * FROM authorized_users WHERE client_id=?').all(k.client_id);
+  k.authorized = db.prepare(AUTH_SQL + " WHERE a.client_id=? AND a.status!='revocado' AND (a.boat_id IS NULL OR a.boat_id=?) ORDER BY a.id").all(k.client_id, k.boat_id || 0);
   k.charges = db.prepare(CHARGE_SQL + ' WHERE ch.contract_id=?').all(id);
   return k;
 };
@@ -448,9 +508,11 @@ app.get('/api/launches', wrap((req) => {
   return db.prepare(`
     SELECT l.*, c.first_name || ' ' || COALESCE(c.last_name,'') client_name, c.phone,
       COALESCE(b.brand,'') || ' ' || COALESCE(b.model,'') boat_name, b.registration, s.code space_code,
+      au.name authorized_name, au.dni authorized_dni, (SELECT ${AUTH_STATE_SQL} FROM authorized_users a WHERE a.id=l.authorized_id) authorized_state,
       COALESCE((SELECT SUM(ch.amount - COALESCE((SELECT SUM(amount) FROM payments p WHERE p.charge_id=ch.id),0))
         FROM charges ch WHERE ch.client_id=l.client_id AND ch.status IN ('pendiente','parcial') AND ch.due_date < date('now')),0) overdue
     FROM launch_requests l JOIN clients c ON c.id=l.client_id LEFT JOIN boats b ON b.id=l.boat_id LEFT JOIN spaces s ON s.id=b.space_id
+    LEFT JOIN authorized_users au ON au.id=l.authorized_id
     WHERE l.desired_date = ?
     ORDER BY CASE l.status WHEN 'en_agua' THEN 0 WHEN 'confirmada' THEN 1 WHEN 'pendiente' THEN 1 WHEN 'finalizada' THEN 3 ELSE 4 END,
              l.requested_at, l.id`).all(date);
@@ -459,13 +521,27 @@ app.get('/api/launches/upcoming', wrap(() => db.prepare(`SELECT desired_date, CO
 app.post('/api/launches', wrap((req, res) => {
   const d = pickFields(req.body, F.launch_requests);
   if (!d.client_id || !d.desired_date) return bad(res, 'Cliente y fecha obligatorios');
+  if (d.authorized_id) {
+    const a = db.prepare('SELECT client_id, name FROM authorized_users WHERE id=?').get(d.authorized_id);
+    if (!a || a.client_id !== Number(d.client_id)) return bad(res, 'Esa persona no está autorizada por este cliente');
+    d.requested_by = a.name;
+  }
   if (!d.boat_id) d.boat_id = db.prepare('SELECT id FROM boats WHERE client_id=? AND active=1 ORDER BY id LIMIT 1').get(d.client_id)?.id || null;
   d.created_by = req.user.id;
   d.requested_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
   const id = insert('launch_requests', d);
   log(req, 'solicitud botada', 'launch_requests', id);
   const overdue = clientDebt(d.client_id);
-  return { id, warning: overdue > 0 ? `Atención: el cliente tiene ${overdue.toFixed(2)} € vencidos sin pagar` : null };
+  const warnings = [];
+  if (overdue > 0) warnings.push(`el titular tiene ${overdue.toFixed(2)} € vencidos sin pagar`);
+  if (d.authorized_id) {
+    const a = authState(d.authorized_id);
+    if (a.state !== 'vigente') warnings.push(`${a.name} está ${AUTH_STATE_LABEL[a.state]}`);
+    const dc = authorizedCompliance(a.id);
+    if (dc.missing.length || dc.expired.length) warnings.push(`a ${a.name} le falta documentación: ${[...dc.missing, ...dc.expired.map((x) => x + ' caducado')].join(', ')}`);
+    if (a.boat_id && d.boat_id && a.boat_id !== Number(d.boat_id)) warnings.push(`${a.name} no está autorizado para esta embarcación`);
+  }
+  return { id, warning: warnings.length ? 'Atención: ' + warnings.join(' y ') : null };
 }));
 app.put('/api/launches/:id', wrap((req, res) => {
   const d = pickFields(req.body, F.launch_requests);
@@ -482,6 +558,82 @@ app.put('/api/launches/:id', wrap((req, res) => {
   return { ok: true };
 }));
 app.delete('/api/launches/:id', wrap((req) => { db.prepare('DELETE FROM launch_requests WHERE id=?').run(req.params.id); return { ok: true }; }));
+
+// ---------------- documentación (archivos) ----------------
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
+const DOC_SQL = `SELECT d.*, u.name uploaded_by_name FROM documents d LEFT JOIN users u ON u.id=d.uploaded_by`;
+app.get('/api/doc-types', wrap(() => ({ types: DOC_TYPES, storage: storage.mode, persistent: storage.mode === 's3' || !!process.env.UPLOAD_DIR })));
+app.get('/api/documents', wrap((req) => {
+  const w = [], p = [];
+  for (const k of ['boat_id', 'client_id', 'authorized_id']) if (req.query[k]) { w.push(`d.${k}=?`); p.push(req.query[k]); }
+  if (req.query.owner_type) { w.push('d.owner_type=?'); p.push(req.query.owner_type); }
+  return db.prepare(DOC_SQL + (w.length ? ' WHERE ' + w.join(' AND ') : '') + ' ORDER BY d.created_at DESC').all(...p).map((d) => ({ ...d, type_label: DOC_TYPE[d.type]?.label || d.type }));
+}));
+app.get('/api/documents/compliance', wrap((req) => {
+  const rows = complianceReport();
+  return req.query.all ? rows : rows.filter((r) => !r.ok || r.expiring.length);
+}));
+app.post('/api/documents', upload.single('file'), async (req, res) => {
+  try {
+    const f = req.file;
+    const t = DOC_TYPE[req.body.type];
+    if (!f) return bad(res, 'Falta el archivo');
+    if (!t) return bad(res, 'Tipo de documento no válido');
+    if (!/^(image\/(jpeg|png|webp|gif|heic|heif)|application\/pdf)$/.test(f.mimetype)) return bad(res, 'Solo se admiten PDF o imágenes (JPG, PNG, WEBP, HEIC)');
+    const d = { owner_type: t.scope, type: t.key, title: req.body.title || null, number: req.body.number || null, expires_at: req.body.expires_at || null, notes: req.body.notes || null, uploaded_by: req.user.id };
+    if (t.scope === 'boat') {
+      const b = db.prepare('SELECT id, client_id FROM boats WHERE id=?').get(req.body.boat_id);
+      if (!b) return bad(res, 'Embarcación no encontrada');
+      Object.assign(d, { boat_id: b.id, client_id: b.client_id });
+    } else if (t.scope === 'client') {
+      if (!db.prepare('SELECT 1 FROM clients WHERE id=?').get(req.body.client_id)) return bad(res, 'Cliente no encontrado');
+      d.client_id = Number(req.body.client_id);
+    } else {
+      const a = db.prepare('SELECT id, client_id FROM authorized_users WHERE id=?').get(req.body.authorized_id);
+      if (!a) return bad(res, 'Autorizado no encontrado');
+      Object.assign(d, { authorized_id: a.id, client_id: a.client_id });
+    }
+    const ext = (path.extname(f.originalname) || (f.mimetype === 'application/pdf' ? '.pdf' : '.jpg')).toLowerCase().replace(/[^.a-z0-9]/g, '');
+    d.storage_key = `${t.scope}/${d.boat_id || d.authorized_id || d.client_id}/${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`;
+    d.filename = f.originalname.replace(/[^\p{L}\p{N}._ -]/gu, '_').slice(0, 120);
+    d.mime = f.mimetype;
+    d.size = f.size;
+    await storage.put(d.storage_key, f.buffer, f.mimetype);
+    const id = insert('documents', d);
+    if (t.key === 'autorizacion_firmada') db.prepare('UPDATE authorized_users SET signed_doc=1 WHERE id=?').run(d.authorized_id);
+    if (d.boat_id) syncDocsComplete(d.boat_id); else if (t.scope === 'client') syncClientBoats(d.client_id);
+    log(req, `sube ${t.label}`, 'documents', id);
+    res.json({ id });
+  } catch (e) { console.error(e); bad(res, e.message, 500); }
+});
+app.get('/api/documents/:id/file', async (req, res) => {
+  try {
+    const d = db.prepare('SELECT * FROM documents WHERE id=?').get(req.params.id);
+    if (!d) return bad(res, 'No encontrado', 404);
+    const buf = await storage.get(d.storage_key);
+    res.type(d.mime || 'application/octet-stream');
+    res.setHeader('Content-Disposition', `${req.query.download ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(d.filename)}`);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.send(buf);
+  } catch (e) { bad(res, 'El archivo ya no está disponible en el almacenamiento', 404); }
+});
+app.put('/api/documents/:id', wrap((req) => {
+  update('documents', req.params.id, pickFields(req.body, ['title', 'number', 'expires_at', 'notes']));
+  const d = db.prepare('SELECT * FROM documents WHERE id=?').get(req.params.id);
+  if (d?.boat_id) syncDocsComplete(d.boat_id); else if (d?.owner_type === 'client') syncClientBoats(d.client_id);
+  return { ok: true };
+}));
+app.delete('/api/documents/:id', async (req, res) => {
+  try {
+    const d = db.prepare('SELECT * FROM documents WHERE id=?').get(req.params.id);
+    if (!d) return bad(res, 'No encontrado', 404);
+    db.prepare('DELETE FROM documents WHERE id=?').run(d.id);
+    await storage.del(d.storage_key).catch(() => {});
+    if (d.boat_id) syncDocsComplete(d.boat_id); else if (d.owner_type === 'client') syncClientBoats(d.client_id);
+    log(req, 'borra documento', 'documents', d.id);
+    res.json({ ok: true });
+  } catch (e) { bad(res, e.message, 500); }
+});
 
 // ---------------- panel y estadísticas ----------------
 app.get('/api/dashboard', wrap(() => {
@@ -501,6 +653,8 @@ app.get('/api/dashboard', wrap(() => {
     open_incidents: db.prepare("SELECT COUNT(*) n FROM incidents WHERE status!='cerrada'").get().n,
     launches_today: db.prepare("SELECT status, COUNT(*) n FROM launch_requests WHERE desired_date=date('now') GROUP BY status").all(),
     pending_signature: db.prepare("SELECT COUNT(*) n FROM contracts WHERE season=? AND status IN ('borrador','enviado')").get(season).n,
+    docs_issues: complianceReport().filter((r) => !r.ok).length,
+    auth_pending: db.prepare(`SELECT COUNT(*) n FROM authorized_users a WHERE ${AUTH_STATE_SQL} IN ('pendiente_firma','caducada')`).get().n,
     uncharged_contracts: db.prepare("SELECT COUNT(*) n FROM contracts k WHERE season=? AND status='firmado' AND NOT EXISTS(SELECT 1 FROM charges ch WHERE ch.contract_id=k.id AND ch.status!='anulado')").get(season).n,
     recent: db.prepare(`SELECT a.*, u.name user_name FROM activity_log a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 12`).all(),
   };

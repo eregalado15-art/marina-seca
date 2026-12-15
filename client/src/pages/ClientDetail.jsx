@@ -4,6 +4,7 @@ import { api, eur, fdate, ftime } from '../api.js';
 import { useData, Modal, Field, Badge, ErrorBox, Loading, Empty, useToast, INCIDENT_TYPES, PAYMENT_METHODS, CHANNELS } from '../ui.jsx';
 import { ClientFields, BoatFields, ContractEditor, ChargeForm, PaymentForm, IncidentForm, WINTER } from '../forms.jsx';
 import { useAuth } from '../App.jsx';
+import { DocumentsPanel, DocStatus, AuthorizedForm, AuthBadge } from '../docs.jsx';
 
 export default function ClientDetail() {
   const { id } = useParams();
@@ -46,7 +47,7 @@ export default function ClientDetail() {
         <div className="stat"><span className="stat-label">Incidencias</span><strong>{c.incidents.length}</strong></div>
       </div>
       <div className="tabs">
-        {[['datos', 'Datos'], ['barcos', 'Embarcaciones'], ['contratos', 'Contratos'], ['cobros', 'Cargos y pagos'], ['incidencias', 'Incidencias'], ['botadas', 'Botadas']].map(([k, l]) => (
+        {[['datos', 'Datos y documentos'], ['barcos', 'Embarcaciones'], ['autorizados', `Autorizados (${c.authorized.filter((a) => a.state !== 'revocada').length})`], ['contratos', 'Contratos'], ['cobros', 'Cargos y pagos'], ['incidencias', 'Incidencias'], ['botadas', 'Botadas']].map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
@@ -68,13 +69,9 @@ export default function ClientDetail() {
             {user.role === 'admin' && c.active ? <button className="btn danger small" style={{ marginTop: 14 }} onClick={removeClient}>Dar de baja</button> : null}
           </div>
           <div className="card">
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}><h3>Usuarios autorizados</h3><button className="link" onClick={() => setModal({ t: 'auth' })}>+ Añadir</button></div>
-            {c.authorized.length === 0 ? <p className="muted">Solo el titular.</p> : c.authorized.map((a) => (
-              <div key={a.id} className="item" style={{ marginBottom: 6 }}>
-                <div className="main"><b>{a.name} {a.extra ? <Badge s="info">Extra</Badge> : null}</b><small>{[a.dni, a.phone, a.relation].filter(Boolean).join(' · ')}</small></div>
-                <button className="icon-btn" aria-label="Quitar" onClick={async () => { await api.del(`/authorized/${a.id}`); reload(); }}>✕</button>
-              </div>
-            ))}
+            <DocStatus docs={{ missing: c.boats.flatMap((b) => b.active ? b.docs.missing : []), expired: c.boats.flatMap((b) => b.active ? b.docs.expired : []), expiring: [] }} />
+            <div style={{ height: 12 }} />
+            <DocumentsPanel owner="client" id={c.id} title="Documentos del propietario (DNI, licencia…)" onChange={reload} />
           </div>
         </div>
       )}
@@ -98,9 +95,35 @@ export default function ClientDetail() {
                 <dt>Accesorios</dt><dd>{b.accessories || '—'}</dd>
                 <dt>Daños</dt><dd>{b.damages || '—'}</dd>
                 <dt>Valor aprox.</dt><dd>{b.market_value ? eur(b.market_value) : '—'}</dd>
+                <dt>Documentación</dt><dd><DocStatus docs={b.docs} /></dd>
               </dl>
+              <div style={{ height: 14 }} />
+              <DocumentsPanel owner="boat" id={b.id} title="Documentos de la embarcación (permiso, seguro…)" onChange={reload} />
             </div>
           ))}
+        </>
+      )}
+
+      {tab === 'autorizados' && (
+        <>
+          <div className="toolbar"><button className="btn primary" onClick={() => setModal({ t: 'auth' })}>+ Autorizar a un tercero</button></div>
+          {c.authorized.length === 0 ? <Empty>Solo el titular puede usar la embarcación.</Empty> : (
+            <div className="list">
+              {c.authorized.map((a) => (
+                <div key={a.id} className="auth-card click" style={{ cursor: 'pointer' }} onClick={() => setModal({ t: 'auth', auth: a })}>
+                  <div className="main">
+                    <b>{a.name} {a.extra ? <Badge s="info">Usuario extra</Badge> : null}</b>
+                    <small className="muted">{[a.dni, a.phone, a.relation, a.license].filter(Boolean).join(' · ')}</small><br />
+                    <small className="muted">{a.boat_id ? a.boat_name : 'Todas sus embarcaciones'} · desde {fdate(a.valid_from)} {a.valid_to ? `hasta ${fdate(a.valid_to)}` : '(indefinida)'} · {a.launches} botadas</small>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end' }}>
+                    <AuthBadge state={a.state} />
+                    {a.state !== 'revocada' && <DocStatus docs={a.docs} compact />}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </>
       )}
 
@@ -168,7 +191,7 @@ export default function ClientDetail() {
 
       {modal?.t === 'client' && <EditClient c={c} onClose={close} onSaved={() => done('Cliente actualizado')} />}
       {modal?.t === 'boat' && <EditBoat boat={modal.boat} spaces={spaces.data || []} onClose={close} onSaved={() => done('Embarcación guardada')} />}
-      {modal?.t === 'auth' && <AddAuthorized clientId={c.id} onClose={close} onSaved={() => done('Usuario autorizado añadido')} />}
+      {modal?.t === 'auth' && <AuthorizedForm auth={modal.auth} clientId={c.id} boats={c.boats} onClose={close} onSaved={() => done('Autorización guardada')} />}
       {modal?.t === 'contract' && <ContractEditor contract={modal.contract} clientId={c.id} onClose={close} onSaved={() => done('Contrato guardado')} />}
       {modal?.t === 'charge' && <ChargeForm clientId={c.id} onClose={close} onSaved={() => done('Cargo añadido')} />}
       {modal?.t === 'pay' && <PaymentForm charge={modal.charge} onClose={close} onSaved={() => done('Cobro registrado')} />}
@@ -202,23 +225,6 @@ function EditBoat({ boat, spaces, onClose, onSaved }) {
       footer={<>{boat.id && boat.active ? <button className="btn danger" onClick={retire}>Retirar</button> : null}<button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" onClick={save}>Guardar</button></>}>
       <ErrorBox error={err} />
       <div className="form-grid"><BoatFields f={f} set={setF} spaces={spaces} /></div>
-    </Modal>
-  );
-}
-
-function AddAuthorized({ clientId, onClose, onSaved }) {
-  const [f, setF] = useState({ client_id: clientId, name: '', extra: 0 });
-  const t = (k) => ({ value: f[k] || '', onChange: (e) => setF({ ...f, [k]: e.target.value }) });
-  const save = async () => { await api.post('/authorized', f); onSaved(); };
-  return (
-    <Modal title="Usuario autorizado" onClose={onClose} footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!f.name} onClick={save}>Añadir</button></>}>
-      <div className="form-grid">
-        <Field label="Nombre y apellidos" span={2}><input {...t('name')} /></Field>
-        <Field label="DNI"><input {...t('dni')} /></Field>
-        <Field label="Teléfono"><input {...t('phone')} /></Field>
-        <Field label="Relación con el titular"><input {...t('relation')} /></Field>
-        <label className="check"><input type="checkbox" checked={!!f.extra} onChange={(e) => setF({ ...f, extra: e.target.checked ? 1 : 0 })} /> Usuario extra (de pago)</label>
-      </div>
     </Modal>
   );
 }

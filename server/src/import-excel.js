@@ -101,7 +101,7 @@ const run = tx(() => {
         const aut = clean(col(row, 'TAQUILLA 2'));
         if (aut) for (const a of aut.split(/[\/,]/).map((x) => x.trim()).filter(Boolean)) {
           const m = a.match(/^(.*?)\s+([A-Z]{0,2}\d{6,8}[A-Z]?)$/i);
-          db.prepare('INSERT INTO authorized_users(client_id,name,dni) VALUES(?,?,?)').run(clientId, cap(m ? m[1] : a), m ? m[2] : null);
+          db.prepare("INSERT INTO authorized_users(client_id,name,dni,signed_doc,status,valid_from,notes,created_at) VALUES(?,?,?,?,'activo',?,'Importado del Excel',datetime('now'))").run(clientId, cap(m ? m[1] : a), m ? m[2] : null, yes(col(row, 'AUTORIZADOS COMPLETADO CORRECTAMENTE')) ? 1 : 0, `${season}-01-01`);
         }
       }
     }

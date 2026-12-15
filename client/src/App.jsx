@@ -13,6 +13,8 @@ import Debtors from './pages/Debtors.jsx';
 import Incidents from './pages/Incidents.jsx';
 import Stats from './pages/Stats.jsx';
 import Settings from './pages/Settings.jsx';
+import Authorized from './pages/Authorized.jsx';
+import Documents from './pages/Documents.jsx';
 
 const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
@@ -21,6 +23,8 @@ const NAV = [
   ['/', 'Inicio', '⌂', true],
   ['/botadas', 'Botadas', '⚓', true],
   ['/clientes', 'Clientes', '👤', true],
+  ['/autorizados', 'Autorizados', '🪪', false],
+  ['/documentacion', 'Documentación', '🗂', false],
   ['/plazas', 'Plazas', '▦', false],
   ['/contratos', 'Contratos', '📄', false],
   ['/cobros', 'Cobros', '€', true],
@@ -73,6 +77,8 @@ export default function App() {
             <Route path="/botadas" element={<Launches />} />
             <Route path="/clientes" element={<Clients />} />
             <Route path="/clientes/:id" element={<ClientDetail />} />
+            <Route path="/autorizados" element={<Authorized />} />
+            <Route path="/documentacion" element={<Documents />} />
             <Route path="/plazas" element={<Spaces />} />
             <Route path="/contratos" element={<Contracts />} />
             <Route path="/cobros" element={<Billing />} />
