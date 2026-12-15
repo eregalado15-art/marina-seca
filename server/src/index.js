@@ -12,6 +12,7 @@ seedBase();
 if (process.env.SEED_DEMO) seedDemo();
 
 const app = express();
+app.set('trust proxy', 1); // detrás del proxy HTTPS de Render u otro
 app.use(express.json({ limit: '5mb' }));
 app.use(cookieParser());
 

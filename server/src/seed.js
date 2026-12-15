@@ -84,7 +84,7 @@ export function seedBase() {
     const email = process.env.ADMIN_EMAIL || 'admin@marina.local';
     const pass = process.env.ADMIN_PASSWORD || 'admin1234';
     db.prepare('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)').run('Administrador', email, bcrypt.hashSync(pass, 10), 'admin');
-    console.log(`Usuario admin creado: ${email} / ${pass}  (cámbialo en Ajustes > Usuarios)`);
+    console.log(process.env.ADMIN_PASSWORD ? `Usuario admin creado: ${email}` : `Usuario admin creado: ${email} / ${pass}  (cámbialo en Ajustes > Usuarios)`);
   }
 }
 
@@ -109,7 +109,7 @@ export function seedDemo() {
   const indoor = spaces.filter((s) => s.zone.startsWith('Indoor'));
   const staff = db.prepare("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)");
   if (!db.prepare("SELECT 1 FROM users WHERE email='marinero@marina.local'").get())
-    staff.run('Marinero (demo)', 'marinero@marina.local', bcrypt.hashSync('marina1234', 10), 'staff');
+    staff.run('Marinero (demo)', 'marinero@marina.local', bcrypt.hashSync(process.env.DEMO_STAFF_PASSWORD || 'marina1234', 10), 'staff');
 
   const insClient = db.prepare(`INSERT INTO clients(kind,first_name,last_name,dni,address,email,phone,emergency1,comm_email,comm_whatsapp,payment_method,iban) VALUES(@kind,@first_name,@last_name,@dni,@address,@email,@phone,@emergency1,1,@wa,@pm,@iban)`);
   const insBoat = db.prepare(`INSERT INTO boats(client_id,space_id,brand,model,registration,hin,engine_number,hours,accessories,winter_state,damages,market_value) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`);

@@ -1,0 +1,26 @@
+# Blueprint de Render para la DEMO pública (datos ficticios).
+# Plan gratuito: el disco no es persistente y el servicio se duerme tras ~15 min sin visitas,
+# así que en cada arranque se vuelven a generar los datos demo. Para producción, usa un plan
+# de pago con disco persistente (ver README).
+services:
+  - type: web
+    name: marina-seca-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SEED_DEMO
+        value: "1"
+      - key: DB_PATH
+        value: /tmp/marina.db
+      - key: ADMIN_EMAIL
+        value: admin@marina.local
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_STAFF_PASSWORD
+        sync: false
