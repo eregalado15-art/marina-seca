@@ -1,6 +1,6 @@
 // Estado del mar: utilidades y widget compacto (usado en Botadas)
 import { useEffect, useState } from 'react';
-import { api } from './api.js';
+import { fetchWeather } from './wxclient.js';
 
 export const WX_STATUS = {
   apto: { label: 'Apto para salir', short: 'Apto', cls: 'good', icon: '🟢' },
@@ -33,7 +33,7 @@ export function WxBadge({ status, short }) {
 export function WeatherStrip({ date }) {
   const [wx, setWx] = useState(null);
   const [err, setErr] = useState(false);
-  useEffect(() => { api.get('/weather').then(setWx).catch(() => setErr(true)); }, []);
+  useEffect(() => { fetchWeather().then(setWx).catch(() => setErr(true)); }, []);
   if (err || !wx) return null;
   const day = wx.daily.find((d) => d.date === date);
   const today = wx.daily[0]?.date === date;

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { api } from '../api.js';
+import { fetchWeather, searchPlaces, placeName } from '../wxclient.js';
 import { ErrorBox, Loading, BarChart } from '../ui.jsx';
 import { WX_STATUS, WxBadge, wxIcon, wxText, dirName, Arrow, beaufort } from '../weather.jsx';
 
@@ -18,10 +18,10 @@ export default function Sea() {
   const show = useCallback(async (p) => {
     setErr(''); setWx(null); setPlace(p);
     try {
-      const data = await api.get(p.lat != null ? `/weather?lat=${p.lat}&lon=${p.lon}` : '/weather');
+      const data = await fetchWeather(p.lat, p.lon);
       setWx(data);
       if (!p.name) {
-        const n = await api.get(`/place-name?lat=${data.lat}&lon=${data.lon}`).catch(() => ({}));
+        const n = await placeName(data.lat, data.lon);
         if (n?.name) setPlace((cur) => (cur === p ? { ...p, lat: data.lat, lon: data.lon, name: n.name, region: n.region } : cur));
       }
     } catch (e) { setErr(e.message); }
@@ -41,7 +41,7 @@ export default function Sea() {
   useEffect(() => { locate(); }, [locate]);
 
   const bar = <LocationBar place={place} locating={locating} gpsDenied={gpsDenied} onGps={locate} onMarina={marina} onPick={(p) => show({ ...p, source: 'search' })} />;
-  if (err) return <>{bar}<ErrorBox error={`No se ha podido obtener la previsión: ${err}`} /></>;
+  if (err) return <>{bar}<ErrorBox error={err} /><button className="btn" onClick={() => show(place || { source: 'marina', name: 'Marina' })}>Reintentar</button></>;
   if (!wx) return <>{bar}<Loading /></>;
 
   const c = wx.current;
@@ -131,7 +131,7 @@ function LocationBar({ place, locating, gpsDenied, onGps, onMarina, onPick }) {
   const [favs, setFavs] = useState(loadFavs);
   useEffect(() => {
     if (q.trim().length < 2) { setResults([]); return; }
-    const t = setTimeout(() => api.get(`/places?q=${encodeURIComponent(q)}`).then(setResults).catch(() => setResults([])), 300);
+    const t = setTimeout(() => searchPlaces(q).then(setResults).catch(() => setResults([])), 300);
     return () => clearTimeout(t);
   }, [q]);
   const saveFavs = (f) => { setFavs(f); localStorage.setItem(FAV_KEY, JSON.stringify(f)); };

@@ -9,7 +9,7 @@ import { seedBase, seedDemo } from './seed.js';
 import { contractPdf } from './pdf.js';
 import multer from 'multer';
 import { storage } from './storage.js';
-import { getWeather, clearWeatherCache, searchPlaces, placeName } from './weather.js';
+import { getWeather, clearWeatherCache, searchPlaces, placeName, thresholds } from './weather.js';
 import { DOC_TYPES, DOC_TYPE, boatCompliance, authorizedCompliance, complianceReport, syncDocsComplete, syncClientBoats } from './docs.js';
 
 seedBase();
@@ -638,6 +638,13 @@ app.delete('/api/documents/:id', async (req, res) => {
 });
 
 // ---------------- estado del mar ----------------
+// Sin clave comercial, el navegador de cada usuario consulta Open-Meteo directamente (así no se comparte
+// el límite por IP del servidor). Con clave, se usa el proxy del servidor para no exponerla.
+app.get('/api/weather-config', wrap(() => ({
+  via_server: !!(process.env.OPEN_METEO_API_KEY || getSetting('weather_api_key')),
+  thresholds: thresholds(),
+  marina: { lat: Number(getSetting('marina_lat')), lon: Number(getSetting('marina_lon')) },
+})));
 app.get('/api/weather', async (req, res) => {
   try {
     const lat = req.query.lat ?? getSetting('marina_lat');
