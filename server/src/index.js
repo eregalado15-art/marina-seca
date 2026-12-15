@@ -87,7 +87,7 @@ const COOKIE = 'marina_sess';
 app.post('/api/auth/login', wrap((req, res) => {
   const { email, password } = req.body || {};
   const u = db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(String(email || '').trim().toLowerCase());
-  if (!u || !bcrypt.compareSync(String(password || ''), u.password_hash)) return bad(res, 'Email o contraseña incorrectos', 401);
+  if (!u || !(bcrypt.compareSync(String(password || ''), u.password_hash) || bcrypt.compareSync(String(password || '').trim(), u.password_hash))) return bad(res, 'Email o contraseña incorrectos', 401);
   const token = crypto.randomBytes(32).toString('hex');
   const exp = new Date(Date.now() + 30 * 864e5).toISOString();
   db.prepare('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)').run(token, u.id, exp);

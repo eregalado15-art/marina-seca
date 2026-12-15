@@ -80,11 +80,19 @@ export function seedBase() {
     const ins = db.prepare('INSERT INTO products(category,code,name,description,price,unit,vat_included,sort) VALUES(?,?,?,?,?,?,?,?)');
     PRODUCTS.forEach((p, i) => ins.run(...p, p[1] === 'TRANSPORTE' ? 0 : 1, i));
   }
-  if (!db.prepare('SELECT COUNT(*) n FROM users').get().n) {
-    const email = process.env.ADMIN_EMAIL || 'admin@marina.local';
-    const pass = process.env.ADMIN_PASSWORD || 'admin1234';
-    db.prepare('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)').run('Administrador', email, bcrypt.hashSync(pass, 10), 'admin');
-    console.log(process.env.ADMIN_PASSWORD ? `Usuario admin creado: ${email}` : `Usuario admin creado: ${email} / ${pass}  (cámbialo en Ajustes > Usuarios)`);
+  // Administrador inicial. Si ADMIN_PASSWORD está definida, se aplica en CADA arranque
+  // (crea o restablece el usuario ADMIN_EMAIL): sirve para recuperar el acceso.
+  const email = (process.env.ADMIN_EMAIL || 'admin@marina.local').trim().toLowerCase();
+  const envPass = (process.env.ADMIN_PASSWORD || '').trim();
+  const existing = db.prepare('SELECT id FROM users WHERE email=?').get(email);
+  if (envPass) {
+    const hash = bcrypt.hashSync(envPass, 10);
+    if (existing) db.prepare("UPDATE users SET password_hash=?, role='admin', active=1 WHERE id=?").run(hash, existing.id);
+    else db.prepare('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)').run('Administrador', email, hash, 'admin');
+    console.log(`Administrador listo: ${email} (contraseña de ADMIN_PASSWORD)`);
+  } else if (!db.prepare('SELECT COUNT(*) n FROM users').get().n) {
+    db.prepare('INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,?)').run('Administrador', email, bcrypt.hashSync('admin1234', 10), 'admin');
+    console.log(`Usuario admin creado: ${email} / admin1234  (cámbialo en Ajustes > Usuarios)`);
   }
 }
 

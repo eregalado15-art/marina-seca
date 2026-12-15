@@ -31,7 +31,7 @@ Abre http://localhost:3001 y entra con:
 - Administrador: `admin@marina.local` / `admin1234`
 - Personal (demo): `marinero@marina.local` / `marina1234`
 
-Cambia las contraseñas en **Ajustes**. Para fijar las del primer arranque: `ADMIN_EMAIL=... ADMIN_PASSWORD=... npm start`.
+Cambia las contraseñas en **Ajustes**. Si defines `ADMIN_EMAIL` y `ADMIN_PASSWORD`, en cada arranque se crea o restablece ese administrador con esa contraseña (útil para recuperar el acceso).
 
 ### Desarrollo
 
