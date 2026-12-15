@@ -5,13 +5,17 @@
 services:
   - type: web
     name: marina-seca-demo
-    runtime: docker
+    runtime: node
+    buildCommand: npm run install:all && npm run build
+    startCommand: npm start
     plan: free
     region: frankfurt
     branch: main
     autoDeploy: true
     healthCheckPath: /
     envVars:
+      - key: NODE_VERSION
+        value: "22"
       - key: NODE_ENV
         value: production
       - key: SEED_DEMO

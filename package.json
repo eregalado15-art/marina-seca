@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Gestión de marina seca: clientes, plazas, contratos PDF, cobros, morosos, incidencias, cola de botadas y estadísticas",
   "scripts": {
-    "install:all": "npm --prefix server install && npm --prefix client install",
+    "install:all": "npm --prefix server install --include=dev && npm --prefix client install --include=dev",
     "build": "npm --prefix client run build",
     "start": "npm --prefix server start",
     "dev:server": "npm --prefix server run dev",

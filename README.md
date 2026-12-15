@@ -70,7 +70,7 @@ docker run -p 3001:3001 -v marina-data:/data -e ADMIN_PASSWORD='cambia-esto' mar
 
 ### Demo pública en Render (gratis)
 
-El repo incluye `render.yaml`. En Render, ve a **New → Blueprint**, elige este repositorio y escribe las contraseñas `ADMIN_PASSWORD` y `DEMO_STAFF_PASSWORD`. En el plan gratuito el servicio se duerme tras unos 15 minutos sin uso, así que la primera visita tarda unos 50 segundos. El disco no es persistente: en cada arranque se regeneran los datos ficticios. No metas datos reales en la demo.
+El repo incluye `render.yaml` (runtime Node, sin Docker). En Render, ve a **New → Blueprint**, elige este repositorio y escribe las contraseñas `ADMIN_PASSWORD` y `DEMO_STAFF_PASSWORD`. En el plan gratuito el servicio se duerme tras unos 15 minutos sin uso, así que la primera visita tarda unos 50 segundos. El disco no es persistente: en cada arranque se regeneran los datos ficticios. No metas datos reales en la demo.
 
 Para producción, pon la app detrás de HTTPS (Caddy, Nginx, Railway, Render, Fly.io…). Con `NODE_ENV=production`, la cookie de sesión es `secure`. SQLite basta para una marina con varios usuarios. Si se quiere PostgreSQL, el acceso a datos está concentrado en `index.js`.
 
