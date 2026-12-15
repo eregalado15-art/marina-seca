@@ -9,6 +9,7 @@ import { seedBase, seedDemo } from './seed.js';
 import { contractPdf } from './pdf.js';
 import multer from 'multer';
 import { storage } from './storage.js';
+import { getWeather, clearWeatherCache } from './weather.js';
 import { DOC_TYPES, DOC_TYPE, boatCompliance, authorizedCompliance, complianceReport, syncDocsComplete, syncClientBoats } from './docs.js';
 
 seedBase();
@@ -154,11 +155,12 @@ app.put('/api/users/:id', adminOnly, wrap((req) => {
 }));
 
 // ---------------- ajustes ----------------
-const SETTINGS_KEYS = ['company_name', 'company_cif', 'company_address', 'company_email', 'marina_address', 'contract_city', 'season', 'overdue_days', 'launch_min_notice_hours', 'included_users', 'contract_clauses', 'contract_schedule'];
-app.get('/api/settings', wrap(() => Object.fromEntries(SETTINGS_KEYS.map((k) => [k, getSetting(k)]).concat([['has_logo', !!getSetting('logo')]]))));
+const SETTINGS_KEYS = ['company_name', 'company_cif', 'company_address', 'company_email', 'marina_address', 'contract_city', 'season', 'overdue_days', 'launch_min_notice_hours', 'included_users', 'contract_clauses', 'contract_schedule', 'marina_lat', 'marina_lon', 'wx_wind_caution_kn', 'wx_wind_nogo_kn', 'wx_gust_nogo_kn', 'wx_wave_caution_m', 'wx_wave_nogo_m', 'weather_api_key'];
+app.get('/api/settings', wrap((req) => Object.fromEntries(SETTINGS_KEYS.map((k) => [k, k === 'weather_api_key' && req.user.role !== 'admin' ? (getSetting(k) ? '••••' : '') : getSetting(k)]).concat([['has_logo', !!getSetting('logo')]]))));
 app.put('/api/settings', adminOnly, wrap((req) => {
   for (const k of SETTINGS_KEYS) if (req.body[k] !== undefined) setSetting(k, String(req.body[k]));
   if (req.body.logo !== undefined) setSetting('logo', req.body.logo || '');
+  clearWeatherCache();
   log(req, 'ajustes', 'settings');
   return { ok: true };
 }));
@@ -633,6 +635,15 @@ app.delete('/api/documents/:id', async (req, res) => {
     log(req, 'borra documento', 'documents', d.id);
     res.json({ ok: true });
   } catch (e) { bad(res, e.message, 500); }
+});
+
+// ---------------- estado del mar ----------------
+app.get('/api/weather', async (req, res) => {
+  try {
+    const lat = req.query.lat ?? getSetting('marina_lat');
+    const lon = req.query.lon ?? getSetting('marina_lon');
+    res.json(await getWeather(lat, lon));
+  } catch (e) { bad(res, e.message, 502); }
 });
 
 // ---------------- panel y estadísticas ----------------

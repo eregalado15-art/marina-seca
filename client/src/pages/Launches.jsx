@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api, eur, fdate, ftime, todayISO } from '../api.js';
 import { useData, usePolling, Modal, Field, Badge, ClientPicker, CHANNELS, Empty, ErrorBox, useToast } from '../ui.jsx';
 import { AuthBadge, DocStatus } from '../docs.jsx';
+import { WeatherStrip } from '../weather.jsx';
 
 const addDays = (iso, n) => {
   const d = new Date(iso + 'T12:00:00');
@@ -50,6 +51,7 @@ export default function Launches() {
         ))}
       </div>
       <ErrorBox error={error} />
+      <WeatherStrip date={date} key={date} />
       <p className="muted" style={{ marginTop: 0, fontSize: '.88rem' }}>
         Se atiende por estricto orden de petición. El número indica la posición en la cola según la hora en la que se pidió.
       </p>

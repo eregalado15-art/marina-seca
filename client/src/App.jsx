@@ -15,6 +15,7 @@ import Stats from './pages/Stats.jsx';
 import Settings from './pages/Settings.jsx';
 import Authorized from './pages/Authorized.jsx';
 import Documents from './pages/Documents.jsx';
+import Sea from './pages/Sea.jsx';
 
 const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
@@ -22,6 +23,7 @@ export const useAuth = () => useContext(AuthCtx);
 const NAV = [
   ['/', 'Inicio', '⌂', true],
   ['/botadas', 'Botadas', '⚓', true],
+  ['/mar', 'Estado del mar', '🌊', false],
   ['/clientes', 'Clientes', '👤', true],
   ['/autorizados', 'Autorizados', '🪪', false],
   ['/documentacion', 'Documentación', '🗂', false],
@@ -75,6 +77,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/botadas" element={<Launches />} />
+            <Route path="/mar" element={<Sea />} />
             <Route path="/clientes" element={<Clients />} />
             <Route path="/clientes/:id" element={<ClientDetail />} />
             <Route path="/autorizados" element={<Authorized />} />

@@ -1,6 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { api, eur, fdate, ftime } from '../api.js';
 import { useData, usePolling, Stat, Loading, ErrorBox } from '../ui.jsx';
+import { WeatherStrip } from '../weather.jsx';
+import { todayISO } from '../api.js';
 
 export default function Dashboard() {
   const nav = useNavigate();
@@ -14,6 +16,7 @@ export default function Dashboard() {
   return (
     <>
       <div className="page-head"><h1>Inicio · temporada {d.season}</h1></div>
+      <WeatherStrip date={todayISO()} />
       <h3>Hoy</h3>
       <div className="stats">
         <Stat label="Botadas pendientes hoy" value={(lt.pendiente || 0) + (lt.confirmada || 0)} sub={`${lt.en_agua || 0} motos en el agua`} onClick={() => nav('/botadas')} />

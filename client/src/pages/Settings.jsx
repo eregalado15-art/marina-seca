@@ -60,6 +60,15 @@ function Company() {
         <Field label="Usuarios autorizados incluidos"><input type="number" {...t('included_users')} /></Field>
         <Field label="Días de deuda para incumplimiento grave"><input type="number" {...t('overdue_days')} /></Field>
         <Field label="Antelación mínima para botada (horas)"><input type="number" {...t('launch_min_notice_hours')} /></Field>
+        <h3>Estado del mar</h3>
+        <Field label="Latitud de la marina" hint="Se usa si el móvil no da su GPS"><input {...t('marina_lat')} /></Field>
+        <Field label="Longitud de la marina"><input {...t('marina_lon')} /></Field>
+        <Field label="Precaución con viento desde (nudos)"><input type="number" {...t('wx_wind_caution_kn')} /></Field>
+        <Field label="No recomendable con viento desde (nudos)"><input type="number" {...t('wx_wind_nogo_kn')} /></Field>
+        <Field label="No recomendable con rachas desde (nudos)"><input type="number" {...t('wx_gust_nogo_kn')} /></Field>
+        <Field label="Precaución con olas desde (m)"><input type="number" step="0.1" {...t('wx_wave_caution_m')} /></Field>
+        <Field label="No recomendable con olas desde (m)"><input type="number" step="0.1" {...t('wx_wave_nogo_m')} /></Field>
+        <Field label="Clave API comercial de Open-Meteo" hint="Necesaria para uso comercial. Vacío = API gratuita (solo uso no comercial)"><input {...t('weather_api_key')} autoComplete="off" /></Field>
       </div>
       <div style={{ marginTop: 16 }}><button className="btn primary" onClick={save}>Guardar</button></div>
     </div>

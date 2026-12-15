@@ -32,6 +32,13 @@ const DEFAULT_SETTINGS = {
   season: String(new Date().getFullYear()),
   overdue_days: '30',
   launch_min_notice_hours: '4',
+  marina_lat: '41.2353',
+  marina_lon: '1.8255',
+  wx_wind_caution_kn: '12',
+  wx_wind_nogo_kn: '20',
+  wx_gust_nogo_kn: '25',
+  wx_wave_caution_m: '0.8',
+  wx_wave_nogo_m: '1.5',
   included_users: '2',
   contract_clauses: clauses,
   contract_schedule:

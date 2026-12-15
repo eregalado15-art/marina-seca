@@ -236,3 +236,25 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .auth-card .main { flex: 1; min-width: 200px; }
 .auth-card .main b { display: block; }
 .who { display: inline-block; font-size: .82rem; background: #f1f5fb; border-radius: 6px; padding: 2px 7px; margin-top: 3px; }
+
+/* ---------- estado del mar ---------- */
+.wx-hero { display: flex; gap: 16px; align-items: center; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; border: 1px solid var(--line); }
+.wx-hero.good { background: var(--good-soft); }
+.wx-hero.warn { background: var(--warn-soft); }
+.wx-hero.bad { background: var(--bad-soft); }
+.wx-hero-icon { font-size: 2.6rem; line-height: 1; }
+.wx-hero-status { font-size: 1.3rem; font-weight: 700; }
+.wx-big { font-size: 1.6rem; line-height: 1; }
+.arrow { display: inline-block; font-size: .9em; color: var(--accent); }
+.wx-day { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.wx-day:last-child { border-bottom: 0; }
+.wx-day .main { flex: 1; min-width: 0; }
+.wx-day .main b, .wx-day .main small { display: block; }
+.wx-day-date { width: 92px; font-weight: 600; text-transform: capitalize; font-size: .9rem; }
+.wx-strip { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--line); margin-bottom: 14px; color: inherit; }
+.wx-strip > span:nth-child(2) { flex: 1; min-width: 0; }
+.wx-strip b, .wx-strip small { display: block; }
+.wx-strip.good { background: var(--good-soft); }
+.wx-strip.warn { background: var(--warn-soft); }
+.wx-strip.bad { background: var(--bad-soft); }
+@media (max-width: 860px) { .wx-day-date { width: 70px; font-size: .82rem; } }
