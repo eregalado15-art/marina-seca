@@ -1,0 +1,15 @@
+{
+  "name": "marina-seca",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Gestión de marina seca: clientes, plazas, contratos PDF, cobros, morosos, incidencias, cola de botadas y estadísticas",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "demo": "npm run build && cd server && SEED_DEMO=1 node src/index.js",
+    "import:excel": "cd server && node src/import-excel.js"
+  }
+}

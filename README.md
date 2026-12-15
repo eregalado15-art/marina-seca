@@ -1,0 +1,78 @@
+# Marina seca · gestión
+
+Web app para gestionar una marina seca de motos acuáticas. Sustituye al Excel de la marina: clientes, embarcaciones, plazas, contratos en PDF, cobros, morosos, incidencias, cola de botadas y estadísticas. Funciona en el móvil y la pueden usar varias personas a la vez.
+
+## Funcionalidades
+
+| Módulo | Qué hace |
+|---|---|
+| **Inicio** | Resumen del día: botadas en cola, motos en el agua, plazas libres, deuda vencida, contratos sin firmar y actividad del equipo. |
+| **Botadas** | Cola de solicitudes de uso de la embarcación por día, **ordenada por hora de petición**. Estados: pendiente, confirmada, en el agua, retirada, no presentado (con penalización opcional de 50 €) y anulada. Avisa si el cliente tiene deuda vencida (según contrato, no puede pedir botada). |
+| **Clientes** | Búsqueda por nombre, DNI, teléfono, email, matrícula, HIN o plaza. **Alta rápida**: cliente, embarcación, plaza y contrato en un solo formulario. Ficha con embarcaciones, autorizados, contratos, cargos, incidencias y botadas. |
+| **Plazas** | Mapa por zonas, configurable por el administrador: crear zonas (marina seca, indoor, plataforma…), añadir plazas en bloque (prefijo + rango), renombrarlas, marcarlas como propias, taller o bloqueadas. |
+| **Contratos** | Contrato por temporada con plan + servicios adicionales + líneas libres. **PDF generado a partir de la plantilla de la marina**, con datos rellenados, casillas marcadas, dibujos de inspección, cláusulas, Anexo I (autorizados) y Anexo II (domiciliación). También se puede descargar en blanco. |
+| **Cobros** | Cargos (cuota del contrato, servicios extra, penalizaciones) con facturado/enviado/pagado, cobros parciales y forma de pago. |
+| **Morosos** | Clientes con deuda vencida, días de retraso, marca de incumplimiento grave (> 30 días, configurable) y recordatorio por WhatsApp o email con un toque. |
+| **Incidencias** | Accidentes, daños, averías e infracciones leves y graves. Avisa al llegar a 2 infracciones leves (a la 3ª el contrato permite la expulsión). |
+| **Estadísticas** | Facturación y cobros por mes, botadas por mes y día de la semana, ingresos por plan y servicio, servicios extra, ocupación por zona, clientes que más navegan, incidencias, formas de pago y marcas. |
+| **Ajustes** | Datos de la empresa y logo, temporada, tarifas y servicios, texto de las cláusulas y horarios del contrato, usuarios con rol (administrador / personal). |
+
+## Puesta en marcha
+
+Requisitos: Node.js 20 o superior.
+
+```bash
+npm run install:all
+npm run demo          # compila el frontend y arranca con datos FICTICIOS de demostración
+```
+
+Abre http://localhost:3001 y entra con:
+
+- Administrador: `admin@marina.local` / `admin1234`
+- Personal (demo): `marinero@marina.local` / `marina1234`
+
+Cambia las contraseñas en **Ajustes**. Para fijar las del primer arranque: `ADMIN_EMAIL=... ADMIN_PASSWORD=... npm start`.
+
+### Desarrollo
+
+```bash
+npm run dev:server    # API en :3001 con recarga
+npm run dev:client    # Vite en :5173, redirige /api al servidor
+```
+
+### Importar el Excel actual
+
+```bash
+npm run import:excel -- /ruta/EXCEL_MARINA_SECA_2026.xlsx --season 2026 --dry-run   # simulación
+npm run import:excel -- /ruta/EXCEL_MARINA_SECA_2026.xlsx --season 2026             # importación real
+```
+
+Lee la hoja `BBDD` (una fila por CASILLA) y crea plazas, clientes (sin duplicar por DNI), embarcaciones, autorizados, contratos con sus líneas (plan, indoor, lavado, taquilla, plataforma, pack completo) y, según FACTURADO / FAC.PAGADA, los cargos y pagos. Las filas `PROPIA` quedan como plazas propias; las `LIBRE`, como libres. Si el TOTAL del Excel no coincide con la suma (descuentos), añade una línea de ajuste.
+
+> Los ficheros `.xlsx` y `.docx` están en `.gitignore`: no subas datos reales de clientes al repositorio.
+
+## Arquitectura
+
+- **server/**: Node.js + Express + SQLite (`better-sqlite3`). Sesiones con cookie httpOnly y contraseñas con bcrypt. PDF con `pdfkit`.
+  - `src/db.js`: esquema.
+  - `src/index.js`: API REST.
+  - `src/pdf.js`: contrato.
+  - `src/seed.js`: datos iniciales y demo.
+  - `src/import-excel.js`: importador.
+  - `src/default-clauses.md`: cláusulas por defecto.
+- **client/**: React + Vite, sin librerías de UI. Diseño pensado primero para el móvil, con barra inferior en el teléfono y menú lateral en el ordenador. Instalable como app (manifest). Las pantallas de botadas e inicio se refrescan solas para ver los cambios de otros usuarios.
+- **Dockerfile**: imagen única. La base de datos va en el volumen `/data`.
+
+```bash
+docker build -t marina-seca .
+docker run -p 3001:3001 -v marina-data:/data -e ADMIN_PASSWORD='cambia-esto' marina-seca
+```
+
+Para producción, pon la app detrás de HTTPS (Caddy, Nginx, Railway, Render, Fly.io…). Con `NODE_ENV=production`, la cookie de sesión es `secure`. SQLite basta para una marina con varios usuarios. Si se quiere PostgreSQL, el acceso a datos está concentrado en `index.js`.
+
+## Próximos pasos sugeridos
+
+- Envío de recordatorios y facturas por email (SMTP) y WhatsApp Business API.
+- Facturas con numeración legal y exportación a la gestoría o contabilidad.
+- Firma electrónica del contrato y subida de fotos de daños e incidencias.
+- Portal del cliente para pedir botadas desde su móvil (la cola ya está preparada para ello).

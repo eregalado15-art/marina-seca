@@ -1,0 +1,95 @@
+import { useEffect, useState, createContext, useContext } from 'react';
+import { Routes, Route, NavLink, useNavigate, Navigate } from 'react-router-dom';
+import { api } from './api.js';
+import Login from './pages/Login.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Launches from './pages/Launches.jsx';
+import Clients from './pages/Clients.jsx';
+import ClientDetail from './pages/ClientDetail.jsx';
+import Spaces from './pages/Spaces.jsx';
+import Contracts from './pages/Contracts.jsx';
+import Billing from './pages/Billing.jsx';
+import Debtors from './pages/Debtors.jsx';
+import Incidents from './pages/Incidents.jsx';
+import Stats from './pages/Stats.jsx';
+import Settings from './pages/Settings.jsx';
+
+const AuthCtx = createContext(null);
+export const useAuth = () => useContext(AuthCtx);
+
+const NAV = [
+  ['/', 'Inicio', '⌂', true],
+  ['/botadas', 'Botadas', '⚓', true],
+  ['/clientes', 'Clientes', '👤', true],
+  ['/plazas', 'Plazas', '▦', false],
+  ['/contratos', 'Contratos', '📄', false],
+  ['/cobros', 'Cobros', '€', true],
+  ['/morosos', 'Morosos', '⚠', false],
+  ['/incidencias', 'Incidencias', '✚', false],
+  ['/estadisticas', 'Estadísticas', '📊', false],
+  ['/ajustes', 'Ajustes', '⚙', false],
+];
+
+export default function App() {
+  const [user, setUser] = useState(undefined);
+  const [menu, setMenu] = useState(false);
+  const nav = useNavigate();
+
+  useEffect(() => {
+    api.get('/auth/me').then(setUser).catch(() => setUser(null));
+    const out = () => setUser(null);
+    window.addEventListener('auth:logout', out);
+    return () => window.removeEventListener('auth:logout', out);
+  }, []);
+
+  if (user === undefined) return <div className="empty">Cargando…</div>;
+  if (!user) return <Login onLogin={setUser} />;
+
+  const logout = async () => { await api.post('/auth/logout'); setUser(null); nav('/'); };
+
+  return (
+    <AuthCtx.Provider value={user}>
+      <div className="layout">
+        <aside className={`sidebar ${menu ? 'open' : ''}`} onClick={() => setMenu(false)}>
+          <div className="brand"><img src="/icon.svg" alt="" /> Marina seca</div>
+          <nav>
+            {NAV.map(([to, label, icon]) => (
+              <NavLink key={to} to={to} end={to === '/'}><span className="ni">{icon}</span>{label}</NavLink>
+            ))}
+          </nav>
+          <div className="me">
+            <span>{user.name}<small>{user.role === 'admin' ? 'Administrador' : 'Personal'}</small></span>
+            <button className="link" onClick={logout}>Salir</button>
+          </div>
+        </aside>
+        {menu && <div className="scrim" onClick={() => setMenu(false)} />}
+        <main>
+          <div className="topbar">
+            <button className="icon-btn" onClick={() => setMenu(true)} aria-label="Menú">☰</button>
+            <span>Marina seca</span>
+          </div>
+          <Routes>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/botadas" element={<Launches />} />
+            <Route path="/clientes" element={<Clients />} />
+            <Route path="/clientes/:id" element={<ClientDetail />} />
+            <Route path="/plazas" element={<Spaces />} />
+            <Route path="/contratos" element={<Contracts />} />
+            <Route path="/cobros" element={<Billing />} />
+            <Route path="/morosos" element={<Debtors />} />
+            <Route path="/incidencias" element={<Incidents />} />
+            <Route path="/estadisticas" element={<Stats />} />
+            <Route path="/ajustes" element={<Settings />} />
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </main>
+        <nav className="tabbar">
+          {NAV.filter((n) => n[3]).map(([to, label, icon]) => (
+            <NavLink key={to} to={to} end={to === '/'}><span className="ni">{icon}</span>{label}</NavLink>
+          ))}
+          <button onClick={() => setMenu(true)}><span className="ni">☰</span>Más</button>
+        </nav>
+      </div>
+    </AuthCtx.Provider>
+  );
+}

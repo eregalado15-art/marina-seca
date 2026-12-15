@@ -1,0 +1,9 @@
+node_modules/
+client/dist/
+server/data/
+*.db
+*.db-*
+.env
+# Nunca subir datos reales de clientes
+*.xlsx
+*.docx
