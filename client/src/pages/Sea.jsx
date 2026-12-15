@@ -5,33 +5,44 @@ import { WX_STATUS, WxBadge, wxIcon, wxText, dirName, Arrow, beaufort } from '..
 
 const DAY = (d) => new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
 
+const FAV_KEY = 'mar_zonas_favoritas';
+const loadFavs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; } };
+
 export default function Sea() {
-  const [pos, setPos] = useState(null); // { lat, lon, source }
+  const [place, setPlace] = useState(null); // { lat, lon, name, region, source: gps | marina | search }
   const [wx, setWx] = useState(null);
   const [err, setErr] = useState('');
   const [locating, setLocating] = useState(false);
+  const [gpsDenied, setGpsDenied] = useState(false);
 
-  const load = useCallback(async (p) => {
-    setErr('');
-    try { setWx(await api.get(p ? `/weather?lat=${p.lat}&lon=${p.lon}` : '/weather')); }
-    catch (e) { setErr(e.message); }
+  const show = useCallback(async (p) => {
+    setErr(''); setWx(null); setPlace(p);
+    try {
+      const data = await api.get(p.lat != null ? `/weather?lat=${p.lat}&lon=${p.lon}` : '/weather');
+      setWx(data);
+      if (!p.name) {
+        const n = await api.get(`/place-name?lat=${data.lat}&lon=${data.lon}`).catch(() => ({}));
+        if (n?.name) setPlace((cur) => (cur === p ? { ...p, lat: data.lat, lon: data.lon, name: n.name, region: n.region } : cur));
+      }
+    } catch (e) { setErr(e.message); }
   }, []);
 
+  const marina = useCallback(() => show({ source: 'marina', name: 'Marina' }), [show]);
+  // Primero, siempre, la ubicación del dispositivo
   const locate = useCallback(() => {
-    if (!navigator.geolocation) { setPos({ source: 'marina' }); load(null); return; }
+    if (!navigator.geolocation) { setGpsDenied(true); marina(); return; }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (g) => { const p = { lat: g.coords.latitude, lon: g.coords.longitude, acc: g.coords.accuracy, source: 'gps' }; setPos(p); setLocating(false); load(p); },
-      () => { setPos({ source: 'marina', denied: true }); setLocating(false); load(null); },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 },
+      (g) => { setLocating(false); setGpsDenied(false); show({ lat: g.coords.latitude, lon: g.coords.longitude, source: 'gps' }); },
+      () => { setLocating(false); setGpsDenied(true); marina(); },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
-  }, [load]);
+  }, [show, marina]);
   useEffect(() => { locate(); }, [locate]);
 
-  const marina = () => { setPos({ source: 'marina' }); load(null); };
-
-  if (err) return <><Head pos={pos} locating={locating} locate={locate} marina={marina} /><ErrorBox error={`No se ha podido obtener la previsión: ${err}`} /></>;
-  if (!wx) return <><Head pos={pos} locating={locating} locate={locate} marina={marina} /><Loading /></>;
+  const bar = <LocationBar place={place} locating={locating} gpsDenied={gpsDenied} onGps={locate} onMarina={marina} onPick={(p) => show({ ...p, source: 'search' })} />;
+  if (err) return <>{bar}<ErrorBox error={`No se ha podido obtener la previsión: ${err}`} /></>;
+  if (!wx) return <>{bar}<Loading /></>;
 
   const c = wx.current;
   const nowIdx = Math.max(0, wx.hourly.findIndex((h) => h.time >= (c.time || '').slice(0, 13)));
@@ -41,7 +52,7 @@ export default function Sea() {
 
   return (
     <>
-      <Head pos={pos} locating={locating} locate={locate} marina={marina} wx={wx} />
+      {bar}
       <div className={`wx-hero ${st.cls}`}>
         <div className="wx-hero-icon">{wxIcon(c.code)}</div>
         <div style={{ flex: 1 }}>
@@ -113,15 +124,57 @@ export default function Sea() {
   );
 }
 
-function Head({ pos, locating, locate, marina, wx }) {
+// Barra de ubicación: mi GPS, la marina, buscar otra zona y zonas favoritas (guardadas en este dispositivo)
+function LocationBar({ place, locating, gpsDenied, onGps, onMarina, onPick }) {
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState([]);
+  const [favs, setFavs] = useState(loadFavs);
+  useEffect(() => {
+    if (q.trim().length < 2) { setResults([]); return; }
+    const t = setTimeout(() => api.get(`/places?q=${encodeURIComponent(q)}`).then(setResults).catch(() => setResults([])), 300);
+    return () => clearTimeout(t);
+  }, [q]);
+  const saveFavs = (f) => { setFavs(f); localStorage.setItem(FAV_KEY, JSON.stringify(f)); };
+  const isFav = place?.lat != null && favs.some((f) => Math.abs(f.lat - place.lat) < 0.01 && Math.abs(f.lon - place.lon) < 0.01);
+  const label = locating ? 'Buscando tu ubicación…'
+    : !place ? '' : place.source === 'gps' ? `Tu zona${place.name ? ': ' + place.name : ''}`
+    : place.source === 'marina' ? 'Marina' : place.name;
   return (
-    <div className="page-head">
-      <h1>Estado del mar</h1>
-      <span className="muted" style={{ fontSize: '.85rem' }}>
-        {locating ? '📍 Localizando…' : pos?.source === 'gps' ? `📍 Tu ubicación (${pos.lat.toFixed(3)}, ${pos.lon.toFixed(3)})` : `⚓ Marina${pos?.denied ? ' (GPS no permitido)' : ''}${wx ? ` (${wx.lat}, ${wx.lon})` : ''}`}
-      </span>
-      <button className="btn small" onClick={locate}>📍 Usar mi GPS</button>
-      <button className="btn small" onClick={marina}>⚓ Marina</button>
-    </div>
+    <>
+      <div className="page-head">
+        <h1>Estado del mar</h1>
+      </div>
+      <div className="loc-bar card">
+        <div className="loc-now">
+          <span className="loc-icon">{place?.source === 'gps' ? '📍' : place?.source === 'marina' ? '⚓' : '🧭'}</span>
+          <span>
+            <b>{label}</b>
+            <small className="muted">{place?.region || ''}{place?.lat != null ? ` (${Number(place.lat).toFixed(2)}, ${Number(place.lon).toFixed(2)})` : ''}{gpsDenied && place?.source === 'marina' ? ' · el GPS no está permitido en este navegador' : ''}</small>
+          </span>
+          {place?.lat != null && place.source !== 'marina' && (
+            <button className="icon-btn" title={isFav ? 'Quitar de favoritas' : 'Guardar zona'} onClick={() => saveFavs(isFav ? favs.filter((f) => !(Math.abs(f.lat - place.lat) < 0.01 && Math.abs(f.lon - place.lon) < 0.01)) : [...favs, { name: place.name || `${Number(place.lat).toFixed(2)}, ${Number(place.lon).toFixed(2)}`, region: place.region, lat: place.lat, lon: place.lon }])}>{isFav ? '★' : '☆'}</button>
+          )}
+        </div>
+        <div className="loc-actions">
+          {place?.source !== 'gps' && <button className="btn small primary" onClick={onGps}>📍 Volver a mi ubicación</button>}
+          {place?.source !== 'marina' && <button className="btn small" onClick={onMarina}>⚓ Marina</button>}
+          <div className="picker" style={{ flex: 1, minWidth: 200 }}>
+            <input type="search" placeholder="Ver otra zona: Sitges, Port Ginesta, Cala Montjoi…" value={q} onChange={(e) => setQ(e.target.value)} />
+            {results.length > 0 && (
+              <ul>
+                {results.map((r) => (
+                  <li key={`${r.lat},${r.lon}`}><button type="button" onClick={() => { onPick(r); setQ(''); setResults([]); }}><b>{r.name}</b> <small>{r.region}</small></button></li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+        {favs.length > 0 && (
+          <div className="loc-favs">
+            {favs.map((f) => <button key={`${f.lat},${f.lon}`} className="btn small" onClick={() => onPick(f)}>★ {f.name}</button>)}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

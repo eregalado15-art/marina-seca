@@ -9,7 +9,7 @@ import { seedBase, seedDemo } from './seed.js';
 import { contractPdf } from './pdf.js';
 import multer from 'multer';
 import { storage } from './storage.js';
-import { getWeather, clearWeatherCache } from './weather.js';
+import { getWeather, clearWeatherCache, searchPlaces, placeName } from './weather.js';
 import { DOC_TYPES, DOC_TYPE, boatCompliance, authorizedCompliance, complianceReport, syncDocsComplete, syncClientBoats } from './docs.js';
 
 seedBase();
@@ -645,6 +645,11 @@ app.get('/api/weather', async (req, res) => {
     res.json(await getWeather(lat, lon));
   } catch (e) { bad(res, e.message, 502); }
 });
+
+app.get('/api/places', async (req, res) => {
+  try { res.json(await searchPlaces(req.query.q)); } catch (e) { bad(res, e.message, 502); }
+});
+app.get('/api/place-name', async (req, res) => res.json(await placeName(req.query.lat, req.query.lon)));
 
 // ---------------- panel y estadísticas ----------------
 app.get('/api/dashboard', wrap(() => {

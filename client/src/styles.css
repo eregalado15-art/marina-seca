@@ -258,3 +258,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .wx-strip.warn { background: var(--warn-soft); }
 .wx-strip.bad { background: var(--bad-soft); }
 @media (max-width: 860px) { .wx-day-date { width: 70px; font-size: .82rem; } }
+.loc-bar { margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+.loc-now { display: flex; align-items: center; gap: 10px; }
+.loc-now > span:nth-child(2) { flex: 1; min-width: 0; }
+.loc-now b, .loc-now small { display: block; }
+.loc-now b { font-size: 1.05rem; }
+.loc-icon { font-size: 1.5rem; }
+.loc-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.loc-favs { display: flex; gap: 6px; flex-wrap: wrap; }

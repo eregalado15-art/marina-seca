@@ -113,3 +113,41 @@ export async function getWeather(lat, lon) {
   if (cache.size > 200) cache.delete(cache.keys().next().value);
   return data;
 }
+
+// ---------- Búsqueda de lugares y nombre de la zona ----------
+const geoCache = new Map();
+async function cached(key, fn) {
+  const hit = geoCache.get(key);
+  if (hit && Date.now() - hit.at < 24 * 3600e3) return hit.data;
+  const data = await fn();
+  geoCache.set(key, { at: Date.now(), data });
+  if (geoCache.size > 500) geoCache.delete(geoCache.keys().next().value);
+  return data;
+}
+
+// Buscador de lugares (Open-Meteo Geocoding)
+export function searchPlaces(q) {
+  q = String(q || '').trim().slice(0, 80);
+  if (q.length < 2) return Promise.resolve([]);
+  const base = process.env.GEOCODING_URL || 'https://geocoding-api.open-meteo.com/v1/search';
+  return cached('s:' + q.toLowerCase(), async () => {
+    const d = await getJson(`${base}?name=${encodeURIComponent(q)}&count=8&language=es&format=json`);
+    return (d.results || []).map((r) => ({ name: r.name, region: [r.admin2, r.admin1, r.country].filter(Boolean).join(', '), lat: r.latitude, lon: r.longitude }));
+  });
+}
+
+// Nombre de la zona para unas coordenadas (OpenStreetMap Nominatim, con caché y poco volumen)
+export function placeName(lat, lon) {
+  lat = Math.round(Number(lat) * 100) / 100;
+  lon = Math.round(Number(lon) * 100) / 100;
+  const base = process.env.REVERSE_GEOCODING_URL || 'https://nominatim.openstreetmap.org/reverse';
+  return cached(`r:${lat},${lon}`, async () => {
+    const r = await fetch(`${base}?lat=${lat}&lon=${lon}&zoom=12&format=jsonv2&accept-language=es`, {
+      headers: { 'User-Agent': 'marina-seca-gestion/1.0' }, signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) return { name: null };
+    const d = await r.json();
+    const a = d.address || {};
+    return { name: a.city || a.town || a.village || a.municipality || a.county || d.name || null, region: [a.state, a.country].filter(Boolean).join(', ') };
+  }).catch(() => ({ name: null }));
+}
