@@ -1,5 +1,5 @@
 // Datos iniciales: ajustes, zonas, plazas, tarifas y usuario administrador.
-// Con SEED_DEMO=1 añade clientes, contratos, pagos, incidencias y botadas FICTICIOS para enseñar la app.
+// Con SEED_DEMO=1 añade clientes, contratos, pagos, incidencias y botaduras FICTICIOS para enseñar la app.
 import fs from 'node:fs';
 import bcrypt from 'bcryptjs';
 import path from 'node:path';
@@ -73,7 +73,7 @@ const PRODUCTS = [
   ['extra', 'INDOOR', 'Plaza indoor', 'Almacenaje bajo cubierto.', 350, 'temporada'],
   ['extra', 'USUARIO_EXTRA', 'Usuario adicional', 'Usuario autorizado extra.', 200, 'temporada'],
   ['puntual', 'TRANSPORTE', 'Transporte de motos acuáticas', '60€/hora + 0,30€/km. IVA no incluido. Se calcula ida y vuelta desde la marina.', 60, 'hora'],
-  ['puntual', 'NOSHOW', 'Penalización por incomparecencia', 'Botada solicitada y no presentada / no anulada a tiempo.', 50, 'unidad'],
+  ['puntual', 'NOSHOW', 'Penalización por incomparecencia', 'Botadura solicitada y no presentada / no anulada a tiempo.', 50, 'unidad'],
   ['puntual', 'LIMPIEZA', 'Limpieza y desalado regular por omisión', '', 30, 'unidad'],
   ['puntual', 'LIMPIEZA_PROF', 'Limpieza y desalado profundos por omisión', '', 60, 'unidad'],
   ['puntual', 'PUPILAJE_DIA', 'Pupilaje diario en caso de impago o expulsión', '', 10, 'día'],
@@ -220,7 +220,7 @@ export function seedDemo() {
       ['dano', 'Arañazo en casco durante maniobra de grúa', 'Daño leve en lateral de babor. Se documenta con fotos.', 120],
       ['infraccion_leve', 'Navegación fuera de horario', 'Regresa a las 19:15 en temporada (cierre 18h).', null],
       ['infraccion_leve', 'Moto sin funda', 'La embarcación se deja sin la funda obligatoria.', null],
-      ['averia', 'No arranca tras botada', 'Batería descargada. Se remolca a rampa.', 60],
+      ['averia', 'No arranca tras botadura', 'Batería descargada. Se remolca a rampa.', 60],
       ['accidente', 'Caída de acompañante al embarcar', 'Contusión leve, sin asistencia médica.', null],
       ['infraccion_grave', 'Uso por persona no autorizada', 'Intenta sacar la moto un tercero no autorizado.', null],
     ];
@@ -230,7 +230,7 @@ export function seedDemo() {
       insInc.run(c.id, c.boat_id, `${season}-${String(m).padStart(2, '0')}-${String(1 + Math.floor(r() * 27)).padStart(2, '0')} 12:00`, type, title, desc, cost, pick(['abierta', 'cerrada', 'cerrada']));
     }
 
-    // Botadas: histórico de temporada + cola para hoy y mañana
+    // Botaduras: histórico de temporada + cola para hoy y mañana
     const insL = db.prepare('INSERT INTO launch_requests(client_id,boat_id,requested_by,requested_at,desired_date,desired_time,channel,status,launched_at,returned_at,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,1)');
     for (let k = 0; k < 420; k++) {
       const c = pick(clients);

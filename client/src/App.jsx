@@ -22,7 +22,7 @@ export const useAuth = () => useContext(AuthCtx);
 
 const NAV = [
   ['/', 'Inicio', '⌂', true],
-  ['/botadas', 'Botadas', '⚓', true],
+  ['/botaduras', 'Botaduras', '⚓', true],
   ['/mar', 'Estado del mar', '🌊', false],
   ['/clientes', 'Clientes', '👤', true],
   ['/autorizados', 'Autorizados', '🪪', false],
@@ -76,8 +76,11 @@ export default function App() {
           </div>
           <Routes>
             <Route path="/" element={<Dashboard />} />
-            <Route path="/botadas" element={<Launches />} />
-            <Route path="/solicitar-botada" element={<Navigate to="/botadas" replace />} />
+            <Route path="/botaduras" element={<Launches />} />
+            <Route path="/solicitar-botadura" element={<Navigate to="/botaduras" replace />} />
+            {/* enlaces antiguos */}
+            <Route path="/botadas" element={<Navigate to="/botaduras" replace />} />
+            <Route path="/solicitar-botada" element={<Navigate to="/botaduras" replace />} />
             <Route path="/mar" element={<Sea />} />
             <Route path="/clientes" element={<Clients />} />
             <Route path="/clientes/:id" element={<ClientDetail />} />

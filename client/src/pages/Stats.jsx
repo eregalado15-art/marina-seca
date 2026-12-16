@@ -43,7 +43,7 @@ export default function Stats() {
         <Stat label="Facturado" value={eur(billed)} />
         <Stat label="Cobrado" value={eur(collected)} sub={billed ? `${Math.round((collected / billed) * 100)}% de lo facturado` : ''} tone="good" />
         <Stat label="Ocupación" value={`${totalSpaces ? Math.round((usedSpaces / totalSpaces) * 100) : 0}%`} sub={`${usedSpaces} de ${totalSpaces} plazas`} />
-        <Stat label="Botadas realizadas" value={launches} sub={`${noshow} no presentados`} />
+        <Stat label="Botaduras realizadas" value={launches} sub={`${noshow} no presentados`} />
       </div>
       <div className="grid-2">
         <div className="card">
@@ -51,8 +51,8 @@ export default function Stats() {
           <BarChart data={months} format={eur} series={[{ key: 'billed', label: 'Facturado', color: 'var(--series-1)' }, { key: 'collected', label: 'Cobrado', color: 'var(--series-2)' }]} />
         </div>
         <div className="card">
-          <h3>Botadas por mes</h3>
-          <BarChart data={months} series={[{ key: 'launches', label: 'Botadas', color: 'var(--series-1)' }]} />
+          <h3>Botaduras por mes</h3>
+          <BarChart data={months} series={[{ key: 'launches', label: 'Botaduras', color: 'var(--series-1)' }]} />
         </div>
         <div className="card">
           <h3>Ingresos por plan y servicio contratado</h3>
@@ -67,12 +67,12 @@ export default function Stats() {
           <HBars rows={s.occupancy_by_zone.map((z) => ({ label: `${z.name} (${z.used || 0}/${z.total})`, value: z.total ? Math.round(((z.used || 0) / z.total) * 100) : 0, color: z.color }))} format={(v) => `${v}%`} />
         </div>
         <div className="card">
-          <h3>Días con más botadas</h3>
-          <BarChart data={wd} series={[{ key: 'n', label: 'Botadas', color: 'var(--series-1)' }]} height={150} />
+          <h3>Días con más botaduras</h3>
+          <BarChart data={wd} series={[{ key: 'n', label: 'Botaduras', color: 'var(--series-1)' }]} height={150} />
         </div>
         <div className="card">
           <h3>Clientes que más usan su embarcación</h3>
-          <HBars rows={s.top_users.map((u) => ({ label: u.name, value: u.n }))} format={(v) => `${v} botadas`} />
+          <HBars rows={s.top_users.map((u) => ({ label: u.name, value: u.n }))} format={(v) => `${v} botaduras`} />
         </div>
         <div className="card">
           <h3>Incidencias</h3>

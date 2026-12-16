@@ -1,24 +1,24 @@
 # Marina seca · gestión
 
-Web app para gestionar una marina seca de motos acuáticas. Sustituye al Excel de la marina: clientes, embarcaciones, plazas, contratos en PDF, cobros, morosos, incidencias, cola de botadas y estadísticas. Funciona en el móvil y la pueden usar varias personas a la vez.
+Web app para gestionar una marina seca de motos acuáticas. Sustituye al Excel de la marina: clientes, embarcaciones, plazas, contratos en PDF, cobros, morosos, incidencias, cola de botaduras y estadísticas. Funciona en el móvil y la pueden usar varias personas a la vez.
 
 ## Funcionalidades
 
 | Módulo | Qué hace |
 |---|---|
-| **Inicio** | Resumen del día: botadas en cola, motos en el agua, plazas libres, deuda vencida, contratos sin firmar y actividad del equipo. |
-| **Botadas** | Cola de solicitudes de uso de la embarcación por día, **ordenada por hora de petición**. Estados: pendiente, confirmada, en el agua, retirada, no presentado (con penalización opcional de 50 €) y anulada. Avisa si el cliente tiene deuda vencida (según contrato, no puede pedir botada). |
-| **Solicitud de botada sin login** | En la pantalla de acceso, pestaña «Solicitar botada» (enlace directo `/solicitar-botada`, botón «Enlace para clientes» en Botadas). El cliente pone nombre, día, hora y teléfono (matrícula/plaza y comentarios opcionales). La solicitud queda **por validar**: en Botadas el personal la asigna a su cliente (la app sugiere coincidencias por teléfono, matrícula, plaza o nombre) y entra en la cola conservando la hora en que se pidió, o la rechaza. Anti-spam: campo trampa, tiempo mínimo de relleno, 5 envíos por IP y hora, y máximo 60 días vista. |
-| **Clientes** | Búsqueda por nombre, DNI, teléfono, email, matrícula, HIN o plaza. **Alta rápida**: cliente, embarcación, plaza y contrato en un solo formulario. Ficha con embarcaciones, autorizados, contratos, cargos, incidencias y botadas. |
-| **Autorizados** | Autorizaciones a terceros: quién puede usar cada embarcación, con DNI, titulación, embarcación concreta o todas, fechas de validez, firma del titular y revocación. Al superar los usuarios incluidos genera el cargo de «Usuario adicional». En la cola de botadas se elige quién viene y se avisa si su autorización no está vigente o le falta documentación. Salen en el Anexo I del contrato. |
+| **Inicio** | Fondo de agua de mar animado con reflejos del sol (WebGL con three.js; ligero en móvil y fijo si el sistema pide reducir movimiento). Resumen del día: botaduras en cola, motos en el agua, plazas libres, deuda vencida, contratos sin firmar y actividad del equipo. |
+| **Botaduras** | Cola de solicitudes de uso de la embarcación por día, **ordenada por hora de petición**. Estados: pendiente, confirmada, en el agua, retirada, no presentado (con penalización opcional de 50 €) y anulada. Avisa si el cliente tiene deuda vencida (según contrato, no puede pedir botadura). |
+| **Solicitud de botadura sin login** | En la pantalla de acceso, pestaña «Solicitar botadura» (enlace directo `/solicitar-botadura`; el antiguo `/solicitar-botada` sigue funcionando, botón «Enlace para clientes» en Botaduras). El cliente pone nombre, día, hora y teléfono (matrícula/plaza y comentarios opcionales). La solicitud queda **por validar**: en Botaduras el personal la asigna a su cliente (la app sugiere coincidencias por teléfono, matrícula, plaza o nombre) y entra en la cola conservando la hora en que se pidió, o la rechaza. Anti-spam: campo trampa, tiempo mínimo de relleno, 5 envíos por IP y hora, y máximo 60 días vista. |
+| **Clientes** | Búsqueda por nombre, DNI, teléfono, email, matrícula, HIN o plaza. **Alta rápida**: cliente, embarcación, plaza y contrato en un solo formulario. Ficha con embarcaciones, autorizados, contratos, cargos, incidencias y botaduras. |
+| **Autorizados** | Autorizaciones a terceros: quién puede usar cada embarcación, con DNI, titulación, embarcación concreta o todas, fechas de validez, firma del titular y revocación. Al superar los usuarios incluidos genera el cargo de «Usuario adicional». En la cola de botaduras se elige quién viene y se avisa si su autorización no está vigente o le falta documentación. Salen en el Anexo I del contrato. |
 | **Documentación** | Archivos (PDF o foto, también con la cámara del móvil) por embarcación (permiso de navegación, seguro…), propietario (DNI, licencia…) y autorizado (DNI, licencia, autorización firmada), con fecha de caducidad. Lista de lo que falta, está caducado o caduca en 30 días. Marca sola la «documentación completa» del contrato. |
-| **Estado del mar** | Viento, rachas, olas, periodo, temperatura del agua y previsión por horas y 7 días en la ubicación GPS del móvil (o, si no se permite, en las coordenadas de la marina). Indicador «apto / precaución / no recomendable» con umbrales configurables, que también aparece en Inicio y en Botadas. Datos de Open-Meteo (gratuito solo para uso no comercial; para uso comercial, pon la clave de pago en Ajustes u `OPEN_METEO_API_KEY`). |
+| **Estado del mar** | Viento, rachas, olas, periodo, temperatura del agua y previsión por horas y 7 días en la ubicación GPS del móvil (o, si no se permite, en las coordenadas de la marina). Indicador «apto / precaución / no recomendable» con umbrales configurables, que también aparece en Inicio y en Botaduras. Datos de Open-Meteo (gratuito solo para uso no comercial; para uso comercial, pon la clave de pago en Ajustes u `OPEN_METEO_API_KEY`). |
 | **Plazas** | Mapa por zonas, configurable por el administrador: crear zonas (marina seca, indoor, plataforma…), añadir plazas en bloque (prefijo + rango), renombrarlas, marcarlas como propias, taller o bloqueadas. |
 | **Contratos** | Contrato por temporada con plan + servicios adicionales + líneas libres. **PDF generado a partir de la plantilla de la marina**, con datos rellenados, casillas marcadas, dibujos de inspección, cláusulas, Anexo I (autorizados) y Anexo II (domiciliación). También se puede descargar en blanco. |
 | **Cobros** | Cargos (cuota del contrato, servicios extra, penalizaciones) con facturado/enviado/pagado, cobros parciales y forma de pago. |
 | **Morosos** | Clientes con deuda vencida, días de retraso, marca de incumplimiento grave (> 30 días, configurable) y recordatorio por WhatsApp o email con un toque. |
 | **Incidencias** | Accidentes, daños, averías e infracciones leves y graves. Avisa al llegar a 2 infracciones leves (a la 3ª el contrato permite la expulsión). |
-| **Estadísticas** | Facturación y cobros por mes, botadas por mes y día de la semana, ingresos por plan y servicio, servicios extra, ocupación por zona, clientes que más navegan, incidencias, formas de pago y marcas. |
+| **Estadísticas** | Facturación y cobros por mes, botaduras por mes y día de la semana, ingresos por plan y servicio, servicios extra, ocupación por zona, clientes que más navegan, incidencias, formas de pago y marcas. |
 | **Ajustes** | Datos de la empresa y logo, temporada, tarifas y servicios, texto de las cláusulas y horarios del contrato, usuarios con rol (administrador / personal). |
 
 ## Puesta en marcha
@@ -68,7 +68,7 @@ Por defecto los documentos se guardan en `server/data/uploads` (cámbialo con `U
   - `src/seed.js`: datos iniciales y demo.
   - `src/import-excel.js`: importador.
   - `src/default-clauses.md`: cláusulas por defecto.
-- **client/**: React + Vite, sin librerías de UI. Diseño pensado primero para el móvil, con barra inferior en el teléfono y menú lateral en el ordenador. Instalable como app (manifest). Las pantallas de botadas e inicio se refrescan solas para ver los cambios de otros usuarios.
+- **client/**: React + Vite, sin librerías de UI. Diseño pensado primero para el móvil, con barra inferior en el teléfono y menú lateral en el ordenador. Instalable como app (manifest). Las pantallas de botaduras e inicio se refrescan solas para ver los cambios de otros usuarios.
 - **Dockerfile**: imagen única. La base de datos va en el volumen `/data`.
 
 ```bash
@@ -87,4 +87,4 @@ Para producción, pon la app detrás de HTTPS (Caddy, Nginx, Railway, Render, Fl
 - Envío de recordatorios y facturas por email (SMTP) y WhatsApp Business API.
 - Facturas con numeración legal y exportación a la gestoría o contabilidad.
 - Firma electrónica del contrato y subida de fotos de daños e incidencias.
-- Portal del cliente para pedir botadas desde su móvil (la cola ya está preparada para ello).
+- Portal del cliente para pedir botaduras desde su móvil (la cola ya está preparada para ello).

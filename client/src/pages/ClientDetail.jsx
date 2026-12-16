@@ -38,16 +38,16 @@ export default function ClientDetail() {
         {c.phone && <a className="btn" href={`tel:${c.phone}`}>📞 Llamar</a>}
         {c.phone && <a className="btn" href={`https://wa.me/${c.phone.replace(/\D/g, '').replace(/^(?=[67])/, '34')}`} target="_blank" rel="noreferrer">WhatsApp</a>}
       </div>
-      {c.overdue > 0 && <div className="error-box">Tiene {eur(c.overdue)} vencidos sin pagar. Según contrato, no puede solicitar botadas hasta ponerse al corriente.</div>}
+      {c.overdue > 0 && <div className="error-box">Tiene {eur(c.overdue)} vencidos sin pagar. Según contrato, no puede solicitar botaduras hasta ponerse al corriente.</div>}
       {c.infractions_leves >= 2 && <div className="warn-box">{c.infractions_leves} infracciones leves esta temporada. A la tercera, el contrato permite la rescisión y expulsión (cláusula 7).</div>}
       <div className="stats">
         <div className="stat"><span className="stat-label">Pendiente de cobro</span><strong style={{ color: pending > 0 ? 'var(--bad)' : undefined }}>{eur(pending)}</strong></div>
         <div className="stat"><span className="stat-label">Embarcaciones</span><strong>{c.boats.filter((b) => b.active).length}</strong></div>
-        <div className="stat"><span className="stat-label">Botadas (últimas 30)</span><strong>{c.launches.filter((l) => l.status === 'finalizada').length}</strong></div>
+        <div className="stat"><span className="stat-label">Botaduras (últimas 30)</span><strong>{c.launches.filter((l) => l.status === 'finalizada').length}</strong></div>
         <div className="stat"><span className="stat-label">Incidencias</span><strong>{c.incidents.length}</strong></div>
       </div>
       <div className="tabs">
-        {[['datos', 'Datos y documentos'], ['barcos', 'Embarcaciones'], ['autorizados', `Autorizados (${c.authorized.filter((a) => a.state !== 'revocada').length})`], ['contratos', 'Contratos'], ['cobros', 'Cargos y pagos'], ['incidencias', 'Incidencias'], ['botadas', 'Botadas']].map(([k, l]) => (
+        {[['datos', 'Datos y documentos'], ['barcos', 'Embarcaciones'], ['autorizados', `Autorizados (${c.authorized.filter((a) => a.state !== 'revocada').length})`], ['contratos', 'Contratos'], ['cobros', 'Cargos y pagos'], ['incidencias', 'Incidencias'], ['botaduras', 'Botaduras']].map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
@@ -114,7 +114,7 @@ export default function ClientDetail() {
                   <div className="main">
                     <b>{a.name} {a.extra ? <Badge s="info">Usuario extra</Badge> : null}</b>
                     <small className="muted">{[a.dni, a.phone, a.relation, a.license].filter(Boolean).join(' · ')}</small><br />
-                    <small className="muted">{a.boat_id ? a.boat_name : 'Todas sus embarcaciones'} · desde {fdate(a.valid_from)} {a.valid_to ? `hasta ${fdate(a.valid_to)}` : '(indefinida)'} · {a.launches} botadas</small>
+                    <small className="muted">{a.boat_id ? a.boat_name : 'Todas sus embarcaciones'} · desde {fdate(a.valid_from)} {a.valid_to ? `hasta ${fdate(a.valid_to)}` : '(indefinida)'} · {a.launches} botaduras</small>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end' }}>
                     <AuthBadge state={a.state} />
@@ -176,8 +176,8 @@ export default function ClientDetail() {
         </>
       )}
 
-      {tab === 'botadas' && (
-        c.launches.length === 0 ? <Empty>Sin botadas registradas.</Empty> : (
+      {tab === 'botaduras' && (
+        c.launches.length === 0 ? <Empty>Sin botaduras registradas.</Empty> : (
           <div className="list">
             {c.launches.map((l) => (
               <div key={l.id} className="item">

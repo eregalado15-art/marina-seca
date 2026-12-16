@@ -23,7 +23,7 @@ export default function Launches() {
     if (r?.warning) toast(r.warning, 'warn'); else if (r) toast('Solicitud validada y añadida a la cola');
   };
   const copyLink = async () => {
-    const url = `${window.location.origin}/solicitar-botada`;
+    const url = `${window.location.origin}/solicitar-botadura`;
     try { await navigator.clipboard.writeText(url); toast('Enlace copiado: ' + url); }
     catch { window.prompt('Copia este enlace para tus clientes:', url); }
   };
@@ -45,9 +45,9 @@ export default function Launches() {
   return (
     <>
       <div className="page-head">
-        <h1>Agenda de botadas</h1>
+        <h1>Agenda de botaduras</h1>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button className="btn" onClick={copyLink} title="Formulario para que los clientes pidan botada sin usuario">🔗 Enlace para clientes</button>
+          <button className="btn" onClick={copyLink} title="Formulario para que los clientes pidan botadura sin usuario">🔗 Enlace para clientes</button>
           <button className="btn primary" onClick={() => setShowNew(true)}>+ Nueva solicitud</button>
         </div>
       </div>
@@ -125,12 +125,12 @@ function QItem({ l, pos, children }) {
         <div className="qmeta">
           Pedida {fdate(l.requested_at)} {ftime(l.requested_at)} por {CHANNELS[l.channel] || l.channel}
           {l.desired_time && ` · quiere salir a las ${l.desired_time}`}
-          {l.launched_at && ` · botada ${ftime(l.launched_at)}`}
+          {l.launched_at && ` · botadura ${ftime(l.launched_at)}`}
           {l.returned_at && ` · retirada ${ftime(l.returned_at)}`}
         </div>
         <span className="who">Viene: {l.authorized_name ? <>{l.authorized_name} (autorizado{l.authorized_dni ? `, ${l.authorized_dni}` : ''}) {l.authorized_state !== 'vigente' && <AuthBadge state={l.authorized_state} />}</> : 'el titular'}</span>
         {l.notes && <div className="qmeta">📝 {l.notes}</div>}
-        {l.overdue > 0 && <div className="debt-flag">⚠ Debe {eur(l.overdue)} vencidos: según contrato no puede solicitar botada</div>}
+        {l.overdue > 0 && <div className="debt-flag">⚠ Debe {eur(l.overdue)} vencidos: según contrato no puede solicitar botadura</div>}
       </div>
       {l.phone ? <a className="btn small" href={`tel:${l.phone}`} aria-label="Llamar">📞</a> : <span />}
       <div className="qactions">{children}</div>
@@ -154,14 +154,14 @@ function NewLaunch({ date, onClose, onSaved }) {
     catch (e) { setErr(e.message); }
   };
   return (
-    <Modal title="Nueva solicitud de botada" onClose={onClose}
+    <Modal title="Nueva solicitud de botadura" onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!f.client_id} onClick={save}>Añadir a la cola</button></>}>
       <ErrorBox error={err} />
       <div className="form-grid">
         <Field label="Cliente" span={2}>
           <ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ ...f, client_id: id, boat_id: '', authorized_id: null })} autoFocus />
         </Field>
-        {client?.overdue > 0 && <div className="warn-box span-2" style={{ gridColumn: '1/-1' }}>Este cliente tiene {eur(client.overdue)} vencidos. Según el contrato, solo puede pedir botada si está al corriente de pago.</div>}
+        {client?.overdue > 0 && <div className="warn-box span-2" style={{ gridColumn: '1/-1' }}>Este cliente tiene {eur(client.overdue)} vencidos. Según el contrato, solo puede pedir botadura si está al corriente de pago.</div>}
         {myBoats.length > 1 && (
           <Field label="Embarcación" span={2}>
             <select value={f.boat_id} onChange={set('boat_id')}>
@@ -256,7 +256,7 @@ function AssignWeb({ w, onClose, onAccept }) {
         <Field label="Cliente titular" span={2}>
           <ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ client_id: id, boat_id: '', authorized_id: null })} autoFocus />
         </Field>
-        {client?.overdue > 0 && <div className="warn-box" style={{ gridColumn: '1/-1' }}>Este cliente tiene {eur(client.overdue)} vencidos. Según el contrato, solo puede pedir botada si está al corriente de pago.</div>}
+        {client?.overdue > 0 && <div className="warn-box" style={{ gridColumn: '1/-1' }}>Este cliente tiene {eur(client.overdue)} vencidos. Según el contrato, solo puede pedir botadura si está al corriente de pago.</div>}
         {myBoats.length > 1 && (
           <Field label="Embarcación" span={2}>
             <select value={f.boat_id} onChange={(e) => setF({ ...f, boat_id: e.target.value })}>

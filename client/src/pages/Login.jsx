@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, fdate, todayISO } from '../api.js';
 
 // Pantalla de acceso. Tiene dos pestañas:
-//  · "Solicitar botada": formulario público para clientes, sin login (enlace directo: /solicitar-botada)
+//  · "Solicitar botadura": formulario público para clientes, sin login (enlace directo: /solicitar-botadura)
 //  · "Acceso personal": login del equipo de la marina
 export default function Login({ onLogin }) {
   const [tab, setTab] = useState(window.location.pathname.startsWith('/solicitar') ? 'request' : 'login');
@@ -11,7 +11,7 @@ export default function Login({ onLogin }) {
       <div className="login-card">
         <h1><img src="/icon.svg" alt="" /> Marina seca</h1>
         <div className="seg login-tabs" role="tablist">
-          <button type="button" role="tab" aria-selected={tab === 'request'} className={tab === 'request' ? 'on' : ''} onClick={() => setTab('request')}>⚓ Solicitar botada</button>
+          <button type="button" role="tab" aria-selected={tab === 'request'} className={tab === 'request' ? 'on' : ''} onClick={() => setTab('request')}>⚓ Solicitar botadura</button>
           <button type="button" role="tab" aria-selected={tab === 'login'} className={tab === 'login' ? 'on' : ''} onClick={() => setTab('login')}>Acceso personal</button>
         </div>
         {tab === 'login' ? <LoginForm onLogin={onLogin} /> : <RequestForm />}
@@ -75,7 +75,7 @@ function RequestForm() {
     <div className="request-done">
       <div className="ok-big">✓</div>
       <h2>Solicitud recibida</h2>
-      <p>Hemos apuntado tu petición de botada para el <b>{fdate(done.desired_date)}</b> a las <b>{done.desired_time}</b>.</p>
+      <p>Hemos apuntado tu petición de botadura para el <b>{fdate(done.desired_date)}</b> a las <b>{done.desired_time}</b>.</p>
       <p className="muted">Tu turno cuenta desde ahora. El personal de la marina la revisará y te confirmará por teléfono o WhatsApp al <b>{done.phone}</b>. </p>
       <Aviso />
       <button className="btn" onClick={() => { setDone(null); setF({ ...f, notes: '' }); shownAt.current = Date.now(); }}>Hacer otra solicitud</button>
@@ -91,14 +91,14 @@ function RequestForm() {
         <label className="field"><span>Día</span><input type="date" value={f.desired_date} min={todayISO()} max={maxDate} onChange={set('desired_date')} required /></label>
         <label className="field"><span>Hora</span><input type="time" step="900" value={f.desired_time} onChange={set('desired_time')} required /></label>
       </div>
-      <label className="field"><span>Teléfono</span><input type="tel" autoComplete="tel" inputMode="tel" value={f.phone} onChange={set('phone')} required placeholder="Para confirmarte la botada" maxLength={25} /></label>
+      <label className="field"><span>Teléfono</span><input type="tel" autoComplete="tel" inputMode="tel" value={f.phone} onChange={set('phone')} required placeholder="Para confirmarte la botadura" maxLength={25} /></label>
       <label className="field"><span>Matrícula o plaza <small className="muted">(opcional)</small></span><input value={f.boat_ref} onChange={set('boat_ref')} maxLength={40} placeholder="Ej.: 7ª-BA-1-23-24 o 115" /></label>
       <label className="field"><span>Comentarios <small className="muted">(opcional)</small></span><input value={f.notes} onChange={set('notes')} maxLength={300} placeholder="Ej.: repostar, venimos 2 personas…" /></label>
       {/* Campo trampa anti-spam: invisible para las personas */}
       <label className="hp" aria-hidden="true">Web<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></label>
       <Aviso />
       <button className="btn primary" disabled={busy}>{busy ? 'Enviando…' : 'Enviar solicitud'}</button>
-      <p className="muted small-print">Solo el titular al corriente de pago, o una persona autorizada por él, puede pedir botada. Usaremos estos datos únicamente para gestionar tu solicitud.</p>
+      <p className="muted small-print">Solo el titular al corriente de pago, o una persona autorizada por él, puede pedir botadura. Usaremos estos datos únicamente para gestionar tu solicitud.</p>
     </form>
   );
 }

@@ -120,10 +120,10 @@ app.post('/api/auth/logout', wrap((req, res) => {
   return { ok: true };
 }));
 
-// ---------------- solicitud pública de botada (sin login) ----------------
+// ---------------- solicitud pública de botadura (sin login) ----------------
 // Formulario de la pantalla de acceso. Lo que llega aquí NO entra directamente en la cola:
 // queda "pendiente de validar" hasta que el personal lo asigna a un cliente (el contrato
-// exige que quien pida la botada sea el titular, o un autorizado, y esté al corriente de pago).
+// exige que quien pida la botadura sea el titular, o un autorizado, y esté al corriente de pago).
 const PUB_LIMIT = { perIp: 5, windowMs: 60 * 60 * 1000, maxOpen: 300, maxDaysAhead: 60 };
 const pubHits = new Map(); // ip -> [timestamps]
 const ipHash = (ip) => crypto.createHash('sha256').update('marina:' + ip).digest('hex').slice(0, 16);
@@ -151,7 +151,7 @@ app.post('/api/public/launch-request', wrap((req, res) => {
   const desired_date = clean(b.desired_date, 10);
   const desired_time = clean(b.desired_time, 5);
   if (name.length < 3) return bad(res, 'Indica tu nombre y apellidos');
-  if (phone.replace(/\D/g, '').length < 9) return bad(res, 'Indica un teléfono de contacto válido para que podamos confirmarte la botada');
+  if (phone.replace(/\D/g, '').length < 9) return bad(res, 'Indica un teléfono de contacto válido para que podamos confirmarte la botadura');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(desired_date)) return bad(res, 'Elige el día');
   if (desired_date < addDaysISO(-1) || desired_date > addDaysISO(PUB_LIMIT.maxDaysAhead)) return bad(res, `El día debe estar entre hoy y los próximos ${PUB_LIMIT.maxDaysAhead} días`);
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(desired_time)) return bad(res, 'Elige la hora');
@@ -165,7 +165,7 @@ app.post('/api/public/launch-request', wrap((req, res) => {
     return { ok: true, id: dup.id, updated: true };
   }
   const id = insert('web_launch_requests', { name, phone, boat_ref: boat_ref || null, desired_date, desired_time, notes: notes || null, ip_hash: ipHash(req.ip), created_at: new Date().toISOString().replace('T', ' ').slice(0, 19) });
-  log(req, 'solicitud web de botada', 'web_launch_requests', id);
+  log(req, 'solicitud web de botadura', 'web_launch_requests', id);
   return { ok: true, id };
 }));
 
@@ -553,7 +553,7 @@ app.post('/api/incidents', wrap((req, res) => {
 app.put('/api/incidents/:id', wrap((req) => { update('incidents', req.params.id, pickFields(req.body, F.incidents)); return { ok: true }; }));
 app.delete('/api/incidents/:id', adminOnly, wrap((req) => { db.prepare('DELETE FROM incidents WHERE id=?').run(req.params.id); return { ok: true }; }));
 
-// ---------------- cola de botadas ----------------
+// ---------------- cola de botaduras ----------------
 app.get('/api/launches', wrap((req) => {
   const date = req.query.date || today();
   return db.prepare(`
@@ -581,7 +581,7 @@ app.post('/api/launches', wrap((req, res) => {
   d.created_by = req.user.id;
   d.requested_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
   const id = insert('launch_requests', d);
-  log(req, 'solicitud botada', 'launch_requests', id);
+  log(req, 'solicitud botadura', 'launch_requests', id);
   return { id, warning: launchWarning(d) };
 }));
 function launchWarning(d) {

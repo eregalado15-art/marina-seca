@@ -191,7 +191,7 @@ CREATE TABLE IF NOT EXISTS incidents (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Cola de solicitudes de botada (uso de la embarcación), por orden de petición
+-- Cola de solicitudes de botadura (uso de la embarcación), por orden de petición
 CREATE TABLE IF NOT EXISTS launch_requests (
   id INTEGER PRIMARY KEY,
   client_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,
@@ -248,7 +248,7 @@ CREATE INDEX IF NOT EXISTS idx_docs_boat ON documents(boat_id);
 CREATE INDEX IF NOT EXISTS idx_docs_client ON documents(client_id);
 CREATE INDEX IF NOT EXISTS idx_docs_auth ON documents(authorized_id);
 
--- Solicitudes de botada enviadas desde el formulario público (sin login).
+-- Solicitudes de botadura enviadas desde el formulario público (sin login).
 -- Quedan pendientes de validar: el personal las asigna a un cliente y pasan a la cola.
 CREATE TABLE IF NOT EXISTS web_launch_requests (
   id INTEGER PRIMARY KEY,

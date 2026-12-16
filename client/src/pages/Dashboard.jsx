@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
+const SeaBackground = lazy(() => import('../SeaBackground.jsx'));
 import { api, eur, fdate, ftime } from '../api.js';
 import { useData, usePolling, Stat, Loading, ErrorBox } from '../ui.jsx';
 import { WeatherStrip } from '../weather.jsx';
@@ -8,19 +10,21 @@ export default function Dashboard() {
   const nav = useNavigate();
   const { data: d, error, reload } = useData(() => api.get('/dashboard'));
   usePolling(reload);
-  if (error) return <ErrorBox error={error} />;
-  if (!d) return <Loading />;
+  const sea = <Suspense fallback={null}><SeaBackground /></Suspense>;
+  if (error) return <>{sea}<ErrorBox error={error} /></>;
+  if (!d) return <>{sea}<Loading /></>;
   const lt = Object.fromEntries(d.launches_today.map((x) => [x.status, x.n]));
   const free = d.spaces.total - d.spaces.used - d.spaces.blocked;
   const occ = d.spaces.total ? Math.round((d.spaces.used / d.spaces.total) * 100) : 0;
   return (
     <>
+      {sea}
       <div className="page-head"><h1>Inicio · temporada {d.season}</h1></div>
       <WeatherStrip date={todayISO()} />
       <h3>Hoy</h3>
       <div className="stats">
-        <Stat label="Botadas pendientes hoy" value={(lt.pendiente || 0) + (lt.confirmada || 0)} sub={`${lt.en_agua || 0} motos en el agua`} onClick={() => nav('/botadas')} />
-        {d.web_pending > 0 && <Stat label="Solicitudes web por validar" value={d.web_pending} tone="bad" sub="Pedidas desde el formulario público" onClick={() => nav('/botadas')} />}
+        <Stat label="Botaduras pendientes hoy" value={(lt.pendiente || 0) + (lt.confirmada || 0)} sub={`${lt.en_agua || 0} motos en el agua`} onClick={() => nav('/botaduras')} />
+        {d.web_pending > 0 && <Stat label="Solicitudes web por validar" value={d.web_pending} tone="bad" sub="Pedidas desde el formulario público" onClick={() => nav('/botaduras')} />}
         <Stat label="Plazas libres" value={free} sub={`Ocupación ${occ}% · ${d.spaces.total} plazas`} onClick={() => nav('/plazas')} />
         <Stat label="Incidencias abiertas" value={d.open_incidents} tone={d.open_incidents ? 'bad' : ''} onClick={() => nav('/incidencias')} />
         <Stat label="Documentación pendiente" value={d.docs_issues} sub="Falta o está caducada" tone={d.docs_issues ? 'bad' : ''} onClick={() => nav('/documentacion')} />

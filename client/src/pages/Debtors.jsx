@@ -48,7 +48,7 @@ export default function Debtors() {
         </div>
       )}
       <p className="muted" style={{ fontSize: '.85rem', marginTop: 16 }}>
-        Según el contrato (cláusula 10), una deuda vencida de más de {limit} días, tras requerimiento fehaciente con otros 30 días de plazo, es incumplimiento grave. Mientras haya deuda vencida, el cliente no puede pedir botadas.
+        Según el contrato (cláusula 10), una deuda vencida de más de {limit} días, tras requerimiento fehaciente con otros 30 días de plazo, es incumplimiento grave. Mientras haya deuda vencida, el cliente no puede pedir botaduras.
       </p>
     </>
   );

@@ -1,4 +1,4 @@
-// Estado del mar: utilidades y widget compacto (usado en Botadas)
+// Estado del mar: utilidades y widget compacto (usado en Botaduras)
 import { useEffect, useState } from 'react';
 import { fetchWeather } from './wxclient.js';
 

@@ -59,7 +59,7 @@ function Company() {
         <Field label="Temporada actual"><input type="number" {...t('season')} /></Field>
         <Field label="Usuarios autorizados incluidos"><input type="number" {...t('included_users')} /></Field>
         <Field label="Días de deuda para incumplimiento grave"><input type="number" {...t('overdue_days')} /></Field>
-        <Field label="Antelación mínima para botada (horas)"><input type="number" {...t('launch_min_notice_hours')} /></Field>
+        <Field label="Antelación mínima para botadura (horas)"><input type="number" {...t('launch_min_notice_hours')} /></Field>
         <h3>Estado del mar</h3>
         <Field label="Latitud de la marina" hint="Se usa si el móvil no da su GPS"><input {...t('marina_lat')} /></Field>
         <Field label="Longitud de la marina"><input {...t('marina_lon')} /></Field>
@@ -166,7 +166,7 @@ function Users() {
           </div>
         ))}
       </div>
-      <p className="muted" style={{ fontSize: '.88rem' }}>El personal puede gestionar botadas, clientes, contratos, cobros e incidencias. Solo los administradores cambian tarifas, plazas, ajustes y usuarios, y pueden anular o borrar.</p>
+      <p className="muted" style={{ fontSize: '.88rem' }}>El personal puede gestionar botaduras, clientes, contratos, cobros e incidencias. Solo los administradores cambian tarifas, plazas, ajustes y usuarios, y pueden anular o borrar.</p>
       {edit && <UserForm u={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); reload(); toast('Usuario guardado'); }} />}
     </>
   );

@@ -85,7 +85,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent-soft
 .card + .card { margin-top: 14px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .stat { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
 .stat:disabled { cursor: default; color: inherit; }
 .stat strong { font-size: 1.55rem; font-variant-numeric: tabular-nums; }
@@ -278,3 +278,16 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .loc-icon { font-size: 1.5rem; }
 .loc-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .loc-favs { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- fondo de agua de mar (Inicio) ---------- */
+.sea-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; pointer-events: none;
+  background: linear-gradient(180deg, #9cc7e4 0%, #4f8fbd 38%, #0d4a72 42%, #03263f 100%); }
+body.on-sea main { position: relative; z-index: 1; }
+body.on-sea .sidebar { z-index: 2; }
+.sea-scrim { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(3, 30, 52, .55) 0%, rgba(3, 30, 52, .15) 30%, rgba(3, 30, 52, .25) 100%); }
+body.on-sea main > h3, body.on-sea main > .page-head h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+body.on-sea .stat, body.on-sea .card { box-shadow: 0 6px 20px rgba(0, 20, 40, .25); border-color: transparent; }
+body.on-sea .wx-strip { background: var(--surface); box-shadow: 0 6px 20px rgba(0, 20, 40, .25); border-color: transparent; }
+body.on-sea .wx-strip.good { background: var(--good-soft); } body.on-sea .wx-strip.warn { background: var(--warn-soft); } body.on-sea .wx-strip.bad { background: var(--bad-soft); }
+body.on-sea main > .empty { color: #fff; }

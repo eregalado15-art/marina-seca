@@ -18,7 +18,7 @@ export default function Authorized() {
   return (
     <>
       <div className="page-head"><h1>Autorizaciones a terceros</h1></div>
-      <p className="muted" style={{ marginTop: -8, fontSize: '.9rem' }}>Personas a las que el titular autoriza a pedir la botada y usar su embarcación. Para dar de alta una nueva, entra en la ficha del cliente → Autorizados.</p>
+      <p className="muted" style={{ marginTop: -8, fontSize: '.9rem' }}>Personas a las que el titular autoriza a pedir la botadura y usar su embarcación. Para dar de alta una nueva, entra en la ficha del cliente → Autorizados.</p>
       <div className="toolbar">
         <div className="seg">
           {[['', 'Todas'], ['vigente', 'Vigentes'], ['pendiente_firma', 'Falta firma'], ['sin_documentos', 'Falta DNI/licencia'], ['caducada', 'Caducadas'], ['revocada', 'Revocadas']].map(([k, l]) => (
@@ -36,7 +36,7 @@ export default function Authorized() {
                 <b>{a.name} {a.extra ? <Badge s="info">Usuario extra</Badge> : null}</b>
                 <small className="muted">{[a.dni, a.phone, a.relation, a.license].filter(Boolean).join(' · ')}</small><br />
                 <small>Autoriza: <a href="#" onClick={(e) => { e.preventDefault(); e.stopPropagation(); nav(`/clientes/${a.client_id}`); }}>{a.client_name}</a> · {a.boat_id ? a.boat_name : 'todas sus embarcaciones'}</small><br />
-                <small className="muted">Desde {fdate(a.valid_from)} {a.valid_to ? `hasta ${fdate(a.valid_to)}` : '(indefinida)'} · {a.launches} botadas</small>
+                <small className="muted">Desde {fdate(a.valid_from)} {a.valid_to ? `hasta ${fdate(a.valid_to)}` : '(indefinida)'} · {a.launches} botaduras</small>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end' }}>
                 <AuthBadge state={a.state} />
