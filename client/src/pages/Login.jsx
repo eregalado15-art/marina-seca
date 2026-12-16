@@ -44,6 +44,8 @@ function LoginForm({ onLogin }) {
 }
 
 const SAVED = 'botada_mis_datos';
+const AVISO = 'La solicitud de botadura no implica confirmación por posibles motivos de volumen, clima, autorizaciones o motivos externos a la empresa.';
+const Aviso = () => <div className="warn-box" role="note" style={{ margin: 0, textAlign: 'left' }}>⚠ {AVISO}</div>;
 const nextHour = () => `${String(Math.min(Math.max(new Date().getHours() + 2, 9), 19)).padStart(2, '0')}:00`;
 
 function RequestForm() {
@@ -74,7 +76,8 @@ function RequestForm() {
       <div className="ok-big">✓</div>
       <h2>Solicitud recibida</h2>
       <p>Hemos apuntado tu petición de botada para el <b>{fdate(done.desired_date)}</b> a las <b>{done.desired_time}</b>.</p>
-      <p className="muted">Tu turno cuenta desde ahora. El personal de la marina la revisará y te confirmará por teléfono o WhatsApp al <b>{done.phone}</b>. Hasta entonces no es una botada confirmada.</p>
+      <p className="muted">Tu turno cuenta desde ahora. El personal de la marina la revisará y te confirmará por teléfono o WhatsApp al <b>{done.phone}</b>. </p>
+      <Aviso />
       <button className="btn" onClick={() => { setDone(null); setF({ ...f, notes: '' }); shownAt.current = Date.now(); }}>Hacer otra solicitud</button>
     </div>
   );
@@ -93,6 +96,7 @@ function RequestForm() {
       <label className="field"><span>Comentarios <small className="muted">(opcional)</small></span><input value={f.notes} onChange={set('notes')} maxLength={300} placeholder="Ej.: repostar, venimos 2 personas…" /></label>
       {/* Campo trampa anti-spam: invisible para las personas */}
       <label className="hp" aria-hidden="true">Web<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></label>
+      <Aviso />
       <button className="btn primary" disabled={busy}>{busy ? 'Enviando…' : 'Enviar solicitud'}</button>
       <p className="muted small-print">Solo el titular al corriente de pago, o una persona autorizada por él, puede pedir botada. Usaremos estos datos únicamente para gestionar tu solicitud.</p>
     </form>
