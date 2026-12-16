@@ -193,8 +193,20 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .toast.warn { background: #8a5300; }
 
 .login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: linear-gradient(160deg, #0f2d52, #1d6fd8); }
-.login form { background: #fff; padding: 28px; border-radius: 16px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px; }
-.login h1 { display: flex; align-items: center; gap: 10px; }
+.login-card { background: #fff; padding: 24px; border-radius: 16px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px; }
+.login form { display: flex; flex-direction: column; gap: 12px; }
+.login h1 { display: flex; align-items: center; gap: 10px; margin: 0; }
+.login-tabs { display: flex; width: 100%; }
+.login-tabs button { flex: 1; }
+.login-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.login .small-print { font-size: .78rem; margin: 0; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.request-done { text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.request-done h2 { margin: 0; }
+.request-done p { margin: 0; }
+.ok-big { width: 56px; height: 56px; border-radius: 50%; background: var(--good-soft, #e3f5ea); color: var(--good, #1a7f45); display: grid; place-items: center; font-size: 1.8rem; font-weight: 700; }
+.web-req { border-left: 4px solid var(--accent); }
+.web-req .qactions .btn { white-space: normal; text-align: left; max-width: 100%; }
 .login h1 img { width: 36px; }
 
 .desktop-only { }

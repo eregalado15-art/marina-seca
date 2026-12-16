@@ -77,6 +77,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/botadas" element={<Launches />} />
+            <Route path="/solicitar-botada" element={<Navigate to="/botadas" replace />} />
             <Route path="/mar" element={<Sea />} />
             <Route path="/clientes" element={<Clients />} />
             <Route path="/clientes/:id" element={<ClientDetail />} />

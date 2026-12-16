@@ -1,7 +1,26 @@
-import { useState } from 'react';
-import { api } from '../api.js';
+import { useEffect, useRef, useState } from 'react';
+import { api, fdate, todayISO } from '../api.js';
 
+// Pantalla de acceso. Tiene dos pestañas:
+//  · "Solicitar botada": formulario público para clientes, sin login (enlace directo: /solicitar-botada)
+//  · "Acceso personal": login del equipo de la marina
 export default function Login({ onLogin }) {
+  const [tab, setTab] = useState(window.location.pathname.startsWith('/solicitar') ? 'request' : 'login');
+  return (
+    <div className="login">
+      <div className="login-card">
+        <h1><img src="/icon.svg" alt="" /> Marina seca</h1>
+        <div className="seg login-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === 'request'} className={tab === 'request' ? 'on' : ''} onClick={() => setTab('request')}>⚓ Solicitar botada</button>
+          <button type="button" role="tab" aria-selected={tab === 'login'} className={tab === 'login' ? 'on' : ''} onClick={() => setTab('login')}>Acceso personal</button>
+        </div>
+        {tab === 'login' ? <LoginForm onLogin={onLogin} /> : <RequestForm />}
+      </div>
+    </div>
+  );
+}
+
+function LoginForm({ onLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [err, setErr] = useState('');
@@ -14,15 +33,68 @@ export default function Login({ onLogin }) {
     finally { setBusy(false); }
   };
   return (
-    <div className="login">
-      <form onSubmit={submit}>
-        <h1><img src="/icon.svg" alt="" /> Marina seca</h1>
-        <p className="muted" style={{ margin: 0 }}>Accede con tu usuario</p>
-        {err && <div className="error-box">{err}</div>}
-        <label className="field"><span>Email</span><input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-        <label className="field"><span>Contraseña</span><input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
-        <button className="btn primary" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
-      </form>
+    <form onSubmit={submit}>
+      <p className="muted" style={{ margin: 0 }}>Accede con tu usuario</p>
+      {err && <div className="error-box">{err}</div>}
+      <label className="field"><span>Email</span><input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+      <label className="field"><span>Contraseña</span><input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+      <button className="btn primary" disabled={busy}>{busy ? 'Entrando…' : 'Entrar'}</button>
+    </form>
+  );
+}
+
+const SAVED = 'botada_mis_datos';
+const nextHour = () => `${String(Math.min(Math.max(new Date().getHours() + 2, 9), 19)).padStart(2, '0')}:00`;
+
+function RequestForm() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(SAVED)) || {}; } catch { return {}; } })();
+  const [f, setF] = useState({ name: saved.name || '', phone: saved.phone || '', boat_ref: saved.boat_ref || '', desired_date: todayISO(), desired_time: nextHour(), notes: '', website: '' });
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(null);
+  const [info, setInfo] = useState({ max_days_ahead: 60 });
+  const shownAt = useRef(Date.now());
+  useEffect(() => { api.get('/public/info').then(setInfo).catch(() => {}); }, []);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const maxDate = (() => { const d = new Date(); d.setDate(d.getDate() + (info.max_days_ahead || 60)); return d.toISOString().slice(0, 10); })();
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true); setErr('');
+    try {
+      await api.post('/public/launch-request', { ...f, elapsed_ms: Date.now() - shownAt.current });
+      try { localStorage.setItem(SAVED, JSON.stringify({ name: f.name, phone: f.phone, boat_ref: f.boat_ref })); } catch { /* sin almacenamiento */ }
+      setDone({ ...f });
+    } catch (e) { setErr(e.message); }
+    finally { setBusy(false); }
+  };
+
+  if (done) return (
+    <div className="request-done">
+      <div className="ok-big">✓</div>
+      <h2>Solicitud recibida</h2>
+      <p>Hemos apuntado tu petición de botada para el <b>{fdate(done.desired_date)}</b> a las <b>{done.desired_time}</b>.</p>
+      <p className="muted">Tu turno cuenta desde ahora. El personal de la marina la revisará y te confirmará por teléfono o WhatsApp al <b>{done.phone}</b>. Hasta entonces no es una botada confirmada.</p>
+      <button className="btn" onClick={() => { setDone(null); setF({ ...f, notes: '' }); shownAt.current = Date.now(); }}>Hacer otra solicitud</button>
     </div>
+  );
+
+  return (
+    <form onSubmit={submit}>
+      <p className="muted" style={{ margin: 0 }}>¿Eres cliente? Pide aquí que te preparemos la moto, sin necesidad de usuario. Se atiende por orden de petición.</p>
+      {err && <div className="error-box">{err}</div>}
+      <label className="field"><span>Nombre y apellidos</span><input autoComplete="name" value={f.name} onChange={set('name')} required minLength={3} maxLength={80} /></label>
+      <div className="login-row">
+        <label className="field"><span>Día</span><input type="date" value={f.desired_date} min={todayISO()} max={maxDate} onChange={set('desired_date')} required /></label>
+        <label className="field"><span>Hora</span><input type="time" step="900" value={f.desired_time} onChange={set('desired_time')} required /></label>
+      </div>
+      <label className="field"><span>Teléfono</span><input type="tel" autoComplete="tel" inputMode="tel" value={f.phone} onChange={set('phone')} required placeholder="Para confirmarte la botada" maxLength={25} /></label>
+      <label className="field"><span>Matrícula o plaza <small className="muted">(opcional)</small></span><input value={f.boat_ref} onChange={set('boat_ref')} maxLength={40} placeholder="Ej.: 7ª-BA-1-23-24 o 115" /></label>
+      <label className="field"><span>Comentarios <small className="muted">(opcional)</small></span><input value={f.notes} onChange={set('notes')} maxLength={300} placeholder="Ej.: repostar, venimos 2 personas…" /></label>
+      {/* Campo trampa anti-spam: invisible para las personas */}
+      <label className="hp" aria-hidden="true">Web<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></label>
+      <button className="btn primary" disabled={busy}>{busy ? 'Enviando…' : 'Enviar solicitud'}</button>
+      <p className="muted small-print">Solo el titular al corriente de pago, o una persona autorizada por él, puede pedir botada. Usaremos estos datos únicamente para gestionar tu solicitud.</p>
+    </form>
   );
 }

@@ -247,6 +247,26 @@ CREATE TABLE IF NOT EXISTS documents (
 CREATE INDEX IF NOT EXISTS idx_docs_boat ON documents(boat_id);
 CREATE INDEX IF NOT EXISTS idx_docs_client ON documents(client_id);
 CREATE INDEX IF NOT EXISTS idx_docs_auth ON documents(authorized_id);
+
+-- Solicitudes de botada enviadas desde el formulario público (sin login).
+-- Quedan pendientes de validar: el personal las asigna a un cliente y pasan a la cola.
+CREATE TABLE IF NOT EXISTS web_launch_requests (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  phone TEXT,
+  boat_ref TEXT,
+  desired_date TEXT NOT NULL,
+  desired_time TEXT,
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  ip_hash TEXT,
+  status TEXT NOT NULL DEFAULT 'nueva' CHECK (status IN ('nueva','aceptada','rechazada')),
+  launch_id INTEGER REFERENCES launch_requests(id) ON DELETE SET NULL,
+  handled_by INTEGER REFERENCES users(id),
+  handled_at TEXT,
+  reject_reason TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_webreq_status ON web_launch_requests(status, created_at);
 `);
 
 // ---------- Migraciones ligeras (columnas añadidas después de la v0.1) ----------

@@ -276,6 +276,16 @@ export function seedDemo() {
     }
   })();
   for (const b of db.prepare('SELECT id FROM boats').all()) syncDocsComplete(b.id);
+
+  // Solicitudes del formulario web público, pendientes de validar (ficticias)
+  const c1 = db.prepare('SELECT c.first_name, c.last_name, c.phone FROM clients c WHERE c.phone IS NOT NULL ORDER BY c.id LIMIT 1 OFFSET 3').get();
+  const b2 = db.prepare('SELECT b.registration FROM boats b WHERE b.registration IS NOT NULL ORDER BY b.id LIMIT 1 OFFSET 8').get();
+  const ts = (h) => new Date(Date.now() - h * 36e5).toISOString().replace('T', ' ').slice(0, 19);
+  const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const insW = db.prepare('INSERT INTO web_launch_requests(name,phone,boat_ref,desired_date,desired_time,notes,created_at) VALUES(?,?,?,?,?,?,?)');
+  if (c1) insW.run(`${c1.first_name} ${c1.last_name || ''}`.trim(), c1.phone, null, day(1), '11:00', 'Con el depósito lleno, por favor', ts(2));
+  if (b2) insW.run('Jordi Ferrer', '600 111 222', b2.registration, day(1), '16:30', null, ts(1));
+  insW.run('Visitante Prueba', '699 000 999', null, day(2), '10:00', '¿Se puede alquilar una moto?', ts(0.5));
   console.log('Datos demo (ficticios) creados.');
 }
 

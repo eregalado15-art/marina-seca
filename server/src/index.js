@@ -120,6 +120,55 @@ app.post('/api/auth/logout', wrap((req, res) => {
   return { ok: true };
 }));
 
+// ---------------- solicitud pública de botada (sin login) ----------------
+// Formulario de la pantalla de acceso. Lo que llega aquí NO entra directamente en la cola:
+// queda "pendiente de validar" hasta que el personal lo asigna a un cliente (el contrato
+// exige que quien pida la botada sea el titular, o un autorizado, y esté al corriente de pago).
+const PUB_LIMIT = { perIp: 5, windowMs: 60 * 60 * 1000, maxOpen: 300, maxDaysAhead: 60 };
+const pubHits = new Map(); // ip -> [timestamps]
+const ipHash = (ip) => crypto.createHash('sha256').update('marina:' + ip).digest('hex').slice(0, 16);
+const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+const addDaysISO = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+
+app.get('/api/public/info', (req, res) => res.json({
+  company_name: getSetting('company_name') || 'Marina seca',
+  max_days_ahead: PUB_LIMIT.maxDaysAhead,
+}));
+app.post('/api/public/launch-request', wrap((req, res) => {
+  const b = req.body || {};
+  // Anti-spam 1: campo trampa invisible y tiempo mínimo de relleno. A un bot se le responde "ok" sin guardar nada.
+  if (clean(b.website, 200) || (Number(b.elapsed_ms) > 0 && Number(b.elapsed_ms) < 2500)) return { ok: true };
+  // Anti-spam 2: límite por IP.
+  const now = Date.now();
+  const hits = (pubHits.get(req.ip) || []).filter((t) => now - t < PUB_LIMIT.windowMs);
+  if (hits.length >= PUB_LIMIT.perIp) return bad(res, 'Has enviado demasiadas solicitudes. Vuelve a intentarlo más tarde o llama a la marina.', 429);
+  if (pubHits.size > 5000) pubHits.clear();
+
+  const name = clean(b.name, 80);
+  const phone = clean(b.phone, 25);
+  const boat_ref = clean(b.boat_ref, 40);
+  const notes = clean(b.notes, 300);
+  const desired_date = clean(b.desired_date, 10);
+  const desired_time = clean(b.desired_time, 5);
+  if (name.length < 3) return bad(res, 'Indica tu nombre y apellidos');
+  if (phone.replace(/\D/g, '').length < 9) return bad(res, 'Indica un teléfono de contacto válido para que podamos confirmarte la botada');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(desired_date)) return bad(res, 'Elige el día');
+  if (desired_date < addDaysISO(-1) || desired_date > addDaysISO(PUB_LIMIT.maxDaysAhead)) return bad(res, `El día debe estar entre hoy y los próximos ${PUB_LIMIT.maxDaysAhead} días`);
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(desired_time)) return bad(res, 'Elige la hora');
+  if (db.prepare("SELECT COUNT(*) n FROM web_launch_requests WHERE status='nueva'").get().n >= PUB_LIMIT.maxOpen) return bad(res, 'Ahora mismo no podemos recibir más solicitudes por la web. Llama a la marina, por favor.', 503);
+
+  hits.push(now); pubHits.set(req.ip, hits);
+  const digits = phone.replace(/\D/g, '').slice(-9);
+  const dup = db.prepare("SELECT id FROM web_launch_requests WHERE status='nueva' AND desired_date=? AND substr(replace(replace(replace(phone,' ',''),'-',''),'+',''),-9)=?").get(desired_date, digits);
+  if (dup) {
+    db.prepare('UPDATE web_launch_requests SET name=?, boat_ref=?, desired_time=?, notes=? WHERE id=?').run(name, boat_ref || null, desired_time, notes || null, dup.id);
+    return { ok: true, id: dup.id, updated: true };
+  }
+  const id = insert('web_launch_requests', { name, phone, boat_ref: boat_ref || null, desired_date, desired_time, notes: notes || null, ip_hash: ipHash(req.ip), created_at: new Date().toISOString().replace('T', ' ').slice(0, 19) });
+  log(req, 'solicitud web de botada', 'web_launch_requests', id);
+  return { ok: true, id };
+}));
+
 app.use('/api', (req, res, next) => {
   const s = db.prepare(`SELECT u.id,u.name,u.email,u.role FROM sessions s JOIN users u ON u.id=s.user_id
                         WHERE s.token=? AND s.expires_at > ? AND u.active=1`).get(req.cookies[COOKIE] || '', new Date().toISOString());
@@ -533,6 +582,9 @@ app.post('/api/launches', wrap((req, res) => {
   d.requested_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
   const id = insert('launch_requests', d);
   log(req, 'solicitud botada', 'launch_requests', id);
+  return { id, warning: launchWarning(d) };
+}));
+function launchWarning(d) {
   const overdue = clientDebt(d.client_id);
   const warnings = [];
   if (overdue > 0) warnings.push(`el titular tiene ${overdue.toFixed(2)} € vencidos sin pagar`);
@@ -543,8 +595,79 @@ app.post('/api/launches', wrap((req, res) => {
     if (dc.missing.length || dc.expired.length) warnings.push(`a ${a.name} le falta documentación: ${[...dc.missing, ...dc.expired.map((x) => x + ' caducado')].join(', ')}`);
     if (a.boat_id && d.boat_id && a.boat_id !== Number(d.boat_id)) warnings.push(`${a.name} no está autorizado para esta embarcación`);
   }
-  return { id, warning: warnings.length ? 'Atención: ' + warnings.join(' y ') : null };
+  return warnings.length ? 'Atención: ' + warnings.join(' y ') : null;
+}
+
+// ---------------- solicitudes web pendientes de validar ----------------
+const normRef = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const phone9 = (v) => String(v || '').replace(/\D/g, '').slice(-9);
+function webMatches(w) {
+  const out = new Map();
+  const add = (key, m) => { if (!out.has(key)) out.set(key, m); else out.get(key).why.push(...m.why); };
+  const p = phone9(w.phone);
+  if (p.length === 9) {
+    for (const c of db.prepare('SELECT id, first_name, last_name, phone FROM clients WHERE active=1 AND phone IS NOT NULL').all())
+      if (phone9(c.phone) === p) add(`c${c.id}`, { client_id: c.id, client_name: `${c.first_name} ${c.last_name || ''}`.trim(), authorized_id: null, why: ['teléfono'] });
+    for (const a of db.prepare(`SELECT a.id, a.name, a.phone, a.client_id, c.first_name || ' ' || COALESCE(c.last_name,'') client_name FROM authorized_users a JOIN clients c ON c.id=a.client_id WHERE a.phone IS NOT NULL AND COALESCE(a.status,'activo')!='revocado'`).all())
+      if (phone9(a.phone) === p) add(`a${a.id}`, { client_id: a.client_id, client_name: a.client_name.trim(), authorized_id: a.id, authorized_name: a.name, why: ['teléfono del autorizado'] });
+  }
+  const ref = normRef(w.boat_ref);
+  if (ref.length >= 3) {
+    for (const b of db.prepare(`SELECT b.id, b.client_id, b.registration, s.code, c.first_name || ' ' || COALESCE(c.last_name,'') client_name FROM boats b JOIN clients c ON c.id=b.client_id LEFT JOIN spaces s ON s.id=b.space_id WHERE b.active=1`).all())
+      if (normRef(b.registration) === ref || normRef(b.code) === ref) add(`c${b.client_id}`, { client_id: b.client_id, client_name: b.client_name.trim(), authorized_id: null, boat_id: b.id, why: [normRef(b.code) === ref ? 'plaza' : 'matrícula'] });
+  }
+  const words = w.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter((x) => x.length > 2);
+  if (words.length >= 2) {
+    const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    for (const c of db.prepare('SELECT id, first_name, last_name FROM clients WHERE active=1').all()) {
+      const full = norm(`${c.first_name} ${c.last_name || ''}`);
+      if (words.filter((x) => full.includes(x)).length >= 2) add(`c${c.id}`, { client_id: c.id, client_name: `${c.first_name} ${c.last_name || ''}`.trim(), authorized_id: null, why: ['nombre'] });
+    }
+    for (const a of db.prepare(`SELECT a.id, a.name, a.client_id, c.first_name || ' ' || COALESCE(c.last_name,'') client_name FROM authorized_users a JOIN clients c ON c.id=a.client_id WHERE COALESCE(a.status,'activo')!='revocado'`).all())
+      if (words.filter((x) => norm(a.name).includes(x)).length >= 2) add(`a${a.id}`, { client_id: a.client_id, client_name: a.client_name.trim(), authorized_id: a.id, authorized_name: a.name, why: ['nombre del autorizado'] });
+  }
+  const all = [...out.values()].sort((x, y) => y.why.length - x.why.length);
+  // Si hay coincidencia por teléfono, matrícula o plaza, las que solo coinciden por nombre sobran
+  const strong = all.filter((m) => m.why.some((w) => !w.startsWith('nombre')));
+  return (strong.length ? strong : all).slice(0, 3);
+}
+app.get('/api/web-requests', wrap((req) => {
+  const status = ['nueva', 'aceptada', 'rechazada'].includes(req.query.status) ? req.query.status : 'nueva';
+  const rows = db.prepare(`SELECT w.*, u.name handled_by_name FROM web_launch_requests w LEFT JOIN users u ON u.id=w.handled_by WHERE w.status=? ORDER BY ${status === 'nueva' ? 'w.created_at' : 'w.handled_at DESC'} LIMIT 200`).all(status);
+  return rows.map(({ ip_hash, ...w }) => (status === 'nueva' ? { ...w, matches: webMatches(w) } : w));
 }));
+app.post('/api/web-requests/:id/accept', wrap((req, res) => {
+  const w = db.prepare('SELECT * FROM web_launch_requests WHERE id=?').get(req.params.id);
+  if (!w) return bad(res, 'Solicitud no encontrada', 404);
+  if (w.status !== 'nueva') return bad(res, 'Esta solicitud ya se ha tramitado');
+  const d = pickFields(req.body, ['client_id', 'boat_id', 'authorized_id']);
+  if (!d.client_id) return bad(res, 'Elige el cliente titular');
+  if (d.authorized_id) {
+    const a = db.prepare('SELECT client_id, name FROM authorized_users WHERE id=?').get(d.authorized_id);
+    if (!a || a.client_id !== Number(d.client_id)) return bad(res, 'Esa persona no está autorizada por este cliente');
+  }
+  if (!d.boat_id) d.boat_id = db.prepare('SELECT id FROM boats WHERE client_id=? AND active=1 ORDER BY id LIMIT 1').get(d.client_id)?.id || null;
+  const launch = {
+    ...d, desired_date: w.desired_date, desired_time: w.desired_time, channel: 'web',
+    requested_by: w.name, requested_at: w.created_at, // conserva su turno: cuenta la hora en que la pidió por la web
+    notes: [`Pedida por la web: ${w.name} · ${w.phone}${w.boat_ref ? ' · ' + w.boat_ref : ''}`, w.notes].filter(Boolean).join(' — '),
+    created_by: req.user.id,
+  };
+  const id = tx(() => {
+    const lid = insert('launch_requests', launch);
+    db.prepare("UPDATE web_launch_requests SET status='aceptada', launch_id=?, handled_by=?, handled_at=datetime('now') WHERE id=?").run(lid, req.user.id, w.id);
+    return lid;
+  })();
+  log(req, 'valida solicitud web', 'launch_requests', id);
+  return { id, warning: launchWarning(launch) };
+}));
+app.post('/api/web-requests/:id/reject', wrap((req, res) => {
+  const r = db.prepare("UPDATE web_launch_requests SET status='rechazada', reject_reason=?, handled_by=?, handled_at=datetime('now') WHERE id=? AND status='nueva'").run(clean(req.body?.reason, 200) || null, req.user.id, req.params.id);
+  if (!r.changes) return bad(res, 'Esta solicitud ya se ha tramitado');
+  log(req, 'rechaza solicitud web', 'web_launch_requests', Number(req.params.id));
+  return { ok: true };
+}));
+
 app.put('/api/launches/:id', wrap((req, res) => {
   const d = pickFields(req.body, F.launch_requests);
   d.updated_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
@@ -677,6 +800,7 @@ app.get('/api/dashboard', wrap(() => {
     launches_today: db.prepare("SELECT status, COUNT(*) n FROM launch_requests WHERE desired_date=date('now') GROUP BY status").all(),
     pending_signature: db.prepare("SELECT COUNT(*) n FROM contracts WHERE season=? AND status IN ('borrador','enviado')").get(season).n,
     docs_issues: complianceReport().filter((r) => !r.ok).length,
+    web_pending: db.prepare("SELECT COUNT(*) n FROM web_launch_requests WHERE status='nueva'").get().n,
     auth_pending: db.prepare(`SELECT COUNT(*) n FROM authorized_users a WHERE ${AUTH_STATE_SQL} IN ('pendiente_firma','caducada')`).get().n,
     uncharged_contracts: db.prepare("SELECT COUNT(*) n FROM contracts k WHERE season=? AND status='firmado' AND NOT EXISTS(SELECT 1 FROM charges ch WHERE ch.contract_id=k.id AND ch.status!='anulado')").get(season).n,
     recent: db.prepare(`SELECT a.*, u.name user_name FROM activity_log a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 12`).all(),

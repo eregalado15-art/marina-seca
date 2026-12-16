@@ -16,7 +16,17 @@ export default function Launches() {
   const toast = useToast();
   const { data, error, reload } = useData(() => api.get(`/launches?date=${date}`), [date]);
   const upcoming = useData(() => api.get('/launches/upcoming'), [date]);
-  usePolling(reload, 15000);
+  const web = useData(() => api.get('/web-requests'));
+  usePolling(() => { reload(); web.reload(); }, 15000);
+  const afterWeb = (r) => {
+    reload(); upcoming.reload(); web.reload();
+    if (r?.warning) toast(r.warning, 'warn'); else if (r) toast('Solicitud validada y añadida a la cola');
+  };
+  const copyLink = async () => {
+    const url = `${window.location.origin}/solicitar-botada`;
+    try { await navigator.clipboard.writeText(url); toast('Enlace copiado: ' + url); }
+    catch { window.prompt('Copia este enlace para tus clientes:', url); }
+  };
 
   const setStatus = async (l, status, extra = {}) => {
     try { await api.put(`/launches/${l.id}`, { status, ...extra }); reload(); upcoming.reload(); }
@@ -36,8 +46,12 @@ export default function Launches() {
     <>
       <div className="page-head">
         <h1>Agenda de botadas</h1>
-        <button className="btn primary" onClick={() => setShowNew(true)}>+ Nueva solicitud</button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button className="btn" onClick={copyLink} title="Formulario para que los clientes pidan botada sin usuario">🔗 Enlace para clientes</button>
+          <button className="btn primary" onClick={() => setShowNew(true)}>+ Nueva solicitud</button>
+        </div>
       </div>
+      {web.data?.length > 0 && <WebRequests items={web.data} onDone={afterWeb} goTo={setDate} />}
       <div className="toolbar">
         <div className="seg">
           <button className={date === today ? 'on' : ''} onClick={() => setDate(today)}>Hoy</button>
@@ -172,6 +186,92 @@ function NewLaunch({ date, onClose, onSaved }) {
           </div>
         ) : null}
         <Field label="Notas" span={2}><input value={f.notes} onChange={set('notes')} placeholder="Ej.: quiere la moto en el agua, repostar…" /></Field>
+      </div>
+    </Modal>
+  );
+}
+
+// Solicitudes llegadas por el formulario público: hay que validarlas (asignarlas a un cliente) para que entren en la cola.
+function WebRequests({ items, onDone, goTo }) {
+  const toast = useToast();
+  const [pick, setPick] = useState(null);
+  const accept = async (w, body) => {
+    try { onDone(await api.post(`/web-requests/${w.id}/accept`, body)); setPick(null); goTo(w.desired_date); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+  const reject = async (w) => {
+    const reason = window.prompt(`¿Rechazar la solicitud de ${w.name}?\nMotivo (opcional, solo para el equipo):`, '');
+    if (reason === null) return;
+    try { await api.post(`/web-requests/${w.id}/reject`, { reason }); onDone(null); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <h3 style={{ marginTop: 0 }}>🌐 Solicitudes web por validar ({items.length})</h3>
+      <p className="muted" style={{ marginTop: 0, fontSize: '.88rem' }}>
+        Llegan desde el formulario de la pantalla de acceso. Comprueba quién es y asígnala a su cliente: entrará en la cola conservando la hora en que la pidió.
+      </p>
+      <div className="queue">
+        {items.map((w) => (
+          <div key={w.id} className="qitem web-req">
+            <span className="qpos">🌐</span>
+            <div>
+              <b>{w.name}</b> <Badge s="pendiente" />
+              <div className="qmeta">Quiere salir el <b>{fdate(w.desired_date)}</b> a las <b>{w.desired_time}</b>{w.boat_ref && ` · ${w.boat_ref}`}</div>
+              <div className="qmeta">Pedida {fdate(w.created_at)} {ftime(w.created_at)} · 📞 {w.phone}</div>
+              {w.notes && <div className="qmeta">📝 {w.notes}</div>}
+              {w.matches.length === 0 && <div className="debt-flag">No coincide con ningún cliente ni autorizado: compruébalo antes de aceptarla.</div>}
+            </div>
+            <a className="btn small" href={`tel:${w.phone}`} aria-label="Llamar">📞</a>
+            <div className="qactions">
+              {w.matches.map((m) => (
+                <button key={`${m.client_id}-${m.authorized_id}`} className="btn small primary" onClick={() => accept(w, { client_id: m.client_id, boat_id: m.boat_id, authorized_id: m.authorized_id })}
+                  title={`Coincide por ${m.why.join(', ')}`}>
+                  ✓ {m.authorized_id ? `${m.authorized_name} (autorizado de ${m.client_name})` : m.client_name} · por {m.why.join(', ')}
+                </button>
+              ))}
+              <button className="btn small" onClick={() => setPick(w)}>Elegir cliente…</button>
+              <button className="btn small danger" onClick={() => reject(w)}>Rechazar</button>
+            </div>
+          </div>
+        ))}
+      </div>
+      {pick && <AssignWeb w={pick} onClose={() => setPick(null)} onAccept={(body) => accept(pick, body)} />}
+    </div>
+  );
+}
+
+function AssignWeb({ w, onClose, onAccept }) {
+  const clients = useData(() => api.get('/clients'));
+  const boats = useData(() => api.get('/boats'));
+  const [f, setF] = useState({ client_id: null, boat_id: '', authorized_id: null });
+  const myBoats = (boats.data || []).filter((b) => b.client_id === f.client_id);
+  const client = (clients.data || []).find((c) => c.id === f.client_id);
+  const auths = useData(() => (f.client_id ? api.get(`/clients/${f.client_id}`).then((c) => c.authorized) : Promise.resolve([])), [f.client_id]);
+  return (
+    <Modal title={`Validar solicitud de ${w.name}`} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!f.client_id} onClick={() => onAccept({ ...f, boat_id: f.boat_id || myBoats[0]?.id })}>Añadir a la cola</button></>}>
+      <p className="muted" style={{ marginTop: 0 }}>{fdate(w.desired_date)} a las {w.desired_time} · 📞 {w.phone}{w.boat_ref && ` · ${w.boat_ref}`}</p>
+      <div className="form-grid">
+        <Field label="Cliente titular" span={2}>
+          <ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ client_id: id, boat_id: '', authorized_id: null })} autoFocus />
+        </Field>
+        {client?.overdue > 0 && <div className="warn-box" style={{ gridColumn: '1/-1' }}>Este cliente tiene {eur(client.overdue)} vencidos. Según el contrato, solo puede pedir botada si está al corriente de pago.</div>}
+        {myBoats.length > 1 && (
+          <Field label="Embarcación" span={2}>
+            <select value={f.boat_id} onChange={(e) => setF({ ...f, boat_id: e.target.value })}>
+              {myBoats.map((b) => <option key={b.id} value={b.id}>{b.brand} {b.model} · {b.registration} {b.space_code && `· ${b.space_code}`}</option>)}
+            </select>
+          </Field>
+        )}
+        {f.client_id && (
+          <Field label="Quién viene a navegar" span={2}>
+            <select value={f.authorized_id || ''} onChange={(e) => setF({ ...f, authorized_id: e.target.value ? Number(e.target.value) : null })}>
+              <option value="">El titular</option>
+              {(auths.data || []).filter((a) => a.state !== 'revocada').map((a) => <option key={a.id} value={a.id}>{a.name}{a.state !== 'vigente' ? ' ⚠' : ''}</option>)}
+            </select>
+          </Field>
+        )}
       </div>
     </Modal>
   );

@@ -20,6 +20,7 @@ export default function Dashboard() {
       <h3>Hoy</h3>
       <div className="stats">
         <Stat label="Botadas pendientes hoy" value={(lt.pendiente || 0) + (lt.confirmada || 0)} sub={`${lt.en_agua || 0} motos en el agua`} onClick={() => nav('/botadas')} />
+        {d.web_pending > 0 && <Stat label="Solicitudes web por validar" value={d.web_pending} tone="bad" sub="Pedidas desde el formulario público" onClick={() => nav('/botadas')} />}
         <Stat label="Plazas libres" value={free} sub={`Ocupación ${occ}% · ${d.spaces.total} plazas`} onClick={() => nav('/plazas')} />
         <Stat label="Incidencias abiertas" value={d.open_incidents} tone={d.open_incidents ? 'bad' : ''} onClick={() => nav('/incidencias')} />
         <Stat label="Documentación pendiente" value={d.docs_issues} sub="Falta o está caducada" tone={d.docs_issues ? 'bad' : ''} onClick={() => nav('/documentacion')} />

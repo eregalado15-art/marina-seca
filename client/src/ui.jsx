@@ -104,7 +104,7 @@ export const INCIDENT_TYPES = {
   accidente: 'Accidente', dano: 'Daño', infraccion_leve: 'Infracción leve', infraccion_grave: 'Infracción grave', averia: 'Avería', otro: 'Otro',
 };
 export const PAYMENT_METHODS = { transferencia: 'Transferencia', tarjeta: 'Tarjeta', domiciliacion: 'Domiciliación', efectivo: 'Efectivo', bizum: 'Bizum' };
-export const CHANNELS = { telefono: 'Teléfono', whatsapp: 'WhatsApp', presencial: 'Presencial', email: 'Email' };
+export const CHANNELS = { telefono: 'Teléfono', whatsapp: 'WhatsApp', presencial: 'Presencial', email: 'Email', web: 'Formulario web' };
 
 export function Empty({ children }) { return <div className="empty">{children}</div>; }
 export function Loading() { return <div className="empty">Cargando…</div>; }
