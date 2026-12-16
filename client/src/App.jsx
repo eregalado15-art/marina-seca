@@ -16,6 +16,7 @@ import Settings from './pages/Settings.jsx';
 import Authorized from './pages/Authorized.jsx';
 import Documents from './pages/Documents.jsx';
 import Sea from './pages/Sea.jsx';
+import Help from './pages/Help.jsx';
 
 // Fondo de mar animado, uno solo para toda la app (no se recarga al cambiar de página)
 const SeaBackground = lazy(() => import('./SeaBackground.jsx'));
@@ -40,6 +41,7 @@ const NAV = [
   ['/incidencias', 'Incidencias', '✚', false],
   ['/estadisticas', 'Estadísticas', '📊', false],
   ['/ajustes', 'Ajustes', '⚙', false],
+  ['/ayuda', 'Ayuda y formación', '❓', false],
 ];
 
 export default function App() {
@@ -102,6 +104,7 @@ export default function App() {
             <Route path="/incidencias" element={<Incidents />} />
             <Route path="/estadisticas" element={<Stats />} />
             <Route path="/ajustes" element={<Settings />} />
+            <Route path="/ayuda" element={<Help />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </main>

@@ -7,6 +7,7 @@ import bcrypt from 'bcryptjs';
 import { db, getSetting, setSetting, tx } from './db.js';
 import { seedBase, seedDemo } from './seed.js';
 import { contractPdf } from './pdf.js';
+import { helpPdf } from './helpdoc.js';
 import multer from 'multer';
 import { storage } from './storage.js';
 import { getWeather, clearWeatherCache, searchPlaces, placeName, thresholds } from './weather.js';
@@ -480,6 +481,12 @@ app.get('/api/contracts/:id/pdf', (req, res) => {
   } catch (e) { console.error(e); bad(res, e.message, 500); }
 });
 // Contrato en blanco para rellenar a mano
+app.get('/api/help.pdf', (req, res) => {
+  const l = getSetting('logo');
+  const logo = l ? Buffer.from(l.split(',')[1] || '', 'base64') : path.resolve('assets/logo-default.png');
+  res.type('application/pdf').setHeader('Content-Disposition', 'attachment; filename="manual-marina-seca.pdf"');
+  helpPdf(res, { company: getSetting('company_name'), logo });
+});
 app.get('/api/contract-template.pdf', (req, res) => {
   const settings = Object.fromEntries(SETTINGS_KEYS.map((key) => [key, getSetting(key)]));
   settings.logo = getSetting('logo');

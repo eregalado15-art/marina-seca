@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, eur, fdate } from '../api.js';
-import { useData, Badge, ErrorBox, Loading, Empty, INCIDENT_TYPES, useToast } from '../ui.jsx';
+import { useData, Badge, ErrorBox, Loading, Empty, INCIDENT_TYPES, useToast, Info } from '../ui.jsx';
 import { IncidentForm } from '../forms.jsx';
 
 export default function Incidents() {
@@ -12,12 +12,13 @@ export default function Incidents() {
   return (
     <>
       <div className="page-head">
-        <h1>Incidencias y accidentes</h1>
+        <h1>Incidencias y accidentes <Info k="incidencias.types" /></h1>
         <button className="btn primary" onClick={() => setModal({})}>+ Registrar</button>
       </div>
       <div className="toolbar">
         <div className="seg">
           {[['', 'Todas'], ['abierta', 'Abiertas'], ['en_curso', 'En curso'], ['cerrada', 'Cerradas']].map(([k, l]) => <button key={k} className={status === k ? 'on' : ''} onClick={() => setStatus(k)}>{l}</button>)}
+          <Info k="incidencias.filter" />
         </div>
         <select value={type} onChange={(e) => setType(e.target.value)} style={{ width: 200 }}>
           <option value="">Todos los tipos</option>

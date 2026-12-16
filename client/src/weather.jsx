@@ -1,6 +1,7 @@
 // Estado del mar: utilidades y widget compacto (usado en Botaduras)
 import { useEffect, useState } from 'react';
 import { fetchWeather } from './wxclient.js';
+import Info from './info.jsx';
 
 export const WX_STATUS = {
   apto: { label: 'Apto para salir', short: 'Apto', cls: 'good', icon: '🟢' },
@@ -49,7 +50,7 @@ export function WeatherStrip({ date }) {
           {c.wave != null && ` · olas ${c.wave.toFixed(1)} m`}
         </small>
       </span>
-      <span className="muted">Ver mar ›</span>
+      <span className="muted">Ver mar ›</span> <Info k="inicio.wx" />
     </a>
   );
 }

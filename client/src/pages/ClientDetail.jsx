@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api, eur, fdate, ftime } from '../api.js';
-import { useData, Modal, Field, Badge, ErrorBox, Loading, Empty, useToast, INCIDENT_TYPES, PAYMENT_METHODS, CHANNELS } from '../ui.jsx';
+import { useData, Modal, Field, Badge, ErrorBox, Loading, Empty, useToast, INCIDENT_TYPES, PAYMENT_METHODS, CHANNELS, Info } from '../ui.jsx';
 import { ClientFields, BoatFields, ContractEditor, ChargeForm, PaymentForm, IncidentForm, WINTER } from '../forms.jsx';
 import { useAuth } from '../App.jsx';
 import { DocumentsPanel, DocStatus, AuthorizedForm, AuthBadge } from '../docs.jsx';
@@ -41,15 +41,16 @@ export default function ClientDetail() {
       {c.overdue > 0 && <div className="error-box">Tiene {eur(c.overdue)} vencidos sin pagar. Según contrato, no puede solicitar botaduras hasta ponerse al corriente.</div>}
       {c.infractions_leves >= 2 && <div className="warn-box">{c.infractions_leves} infracciones leves esta temporada. A la tercera, el contrato permite la rescisión y expulsión (cláusula 7).</div>}
       <div className="stats">
-        <div className="stat"><span className="stat-label">Pendiente de cobro</span><strong style={{ color: pending > 0 ? 'var(--bad)' : undefined }}>{eur(pending)}</strong></div>
-        <div className="stat"><span className="stat-label">Embarcaciones</span><strong>{c.boats.filter((b) => b.active).length}</strong></div>
-        <div className="stat"><span className="stat-label">Botaduras (últimas 30)</span><strong>{c.launches.filter((l) => l.status === 'finalizada').length}</strong></div>
-        <div className="stat"><span className="stat-label">Incidencias</span><strong>{c.incidents.length}</strong></div>
+        <div className="stat"><span className="stat-label">Pendiente de cobro <Info k="ficha.pending" /></span><strong style={{ color: pending > 0 ? 'var(--bad)' : undefined }}>{eur(pending)}</strong></div>
+        <div className="stat"><span className="stat-label">Embarcaciones <Info k="ficha.boats" /></span><strong>{c.boats.filter((b) => b.active).length}</strong></div>
+        <div className="stat"><span className="stat-label">Botaduras (últimas 30) <Info k="ficha.launches" /></span><strong>{c.launches.filter((l) => l.status === 'finalizada').length}</strong></div>
+        <div className="stat"><span className="stat-label">Incidencias <Info k="ficha.incidents" /></span><strong>{c.incidents.length}</strong></div>
       </div>
       <div className="tabs">
         {[['datos', 'Datos y documentos'], ['barcos', 'Embarcaciones'], ['autorizados', `Autorizados (${c.authorized.filter((a) => a.state !== 'revocada').length})`], ['contratos', 'Contratos'], ['cobros', 'Cargos y pagos'], ['incidencias', 'Incidencias'], ['botaduras', 'Botaduras']].map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
         ))}
+        <Info k="ficha.tabs" />
       </div>
 
       {tab === 'datos' && (

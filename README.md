@@ -18,6 +18,7 @@ Web app para gestionar una marina seca de motos acuáticas. Sustituye al Excel d
 | **Cobros** | Cargos (cuota del contrato, servicios extra, penalizaciones) con facturado/enviado/pagado, cobros parciales y forma de pago. |
 | **Morosos** | Clientes con deuda vencida, días de retraso, marca de incumplimiento grave (> 30 días, configurable) y recordatorio por WhatsApp o email con un toque. |
 | **Incidencias** | Accidentes, daños, averías e infracciones leves y graves. Avisa al llegar a 2 infracciones leves (a la 3ª el contrato permite la expulsión). |
+| **Ayuda y formación** | Manual de cada pantalla con capturas numeradas (datos ficticios), pasos a paso y consejos, y **PDF de formación descargable** (`/api/help.pdf`). Junto a tarjetas, gráficas, columnas y campos hay un icono ⓘ que explica qué es, qué significa y para qué sirve (ratón en ordenador, toque en móvil) y enlaza a la ayuda. Todos los textos están en `shared/help.js`; las capturas se regeneran con `node scripts/helpshots.mjs` (servidor demo en :3111). |
 | **Estadísticas** | Facturación y cobros por mes, botaduras por mes y día de la semana, ingresos por plan y servicio, servicios extra, ocupación por zona, clientes que más navegan, incidencias, formas de pago y marcas. |
 | **Ajustes** | Datos de la empresa y logo, temporada, tarifas y servicios, texto de las cláusulas y horarios del contrato, usuarios con rol (administrador / personal). |
 

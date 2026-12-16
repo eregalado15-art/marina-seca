@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api, eur } from '../api.js';
-import { useData, Modal, Field, ErrorBox, Loading, useToast, Badge } from '../ui.jsx';
+import { useData, Modal, Field, ErrorBox, Loading, useToast, Badge, Info } from '../ui.jsx';
 import { useAuth } from '../App.jsx';
 
 export default function Settings() {
@@ -12,7 +12,7 @@ export default function Settings() {
   return (
     <>
       <div className="page-head"><h1>Ajustes</h1></div>
-      <div className="tabs">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+      <div className="tabs">{tabs.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}{user.role === 'admin' && <><Info k="ajustes.products" /><Info k="ajustes.users" /></>}</div>
       {tab === 'empresa' && <Company />}
       {tab === 'tarifas' && <Products />}
       {tab === 'contrato' && <ContractText />}
@@ -42,7 +42,7 @@ function Company() {
   return (
     <div className="card">
       <div className="form-grid">
-        <h3>Datos del depositario (aparecen en el contrato)</h3>
+        <h3>Datos del depositario (aparecen en el contrato) <Info k="ajustes.company" /></h3>
         <Field label="Razón social"><input {...t('company_name')} /></Field>
         <Field label="CIF"><input {...t('company_cif')} /></Field>
         <Field label="Dirección social" span={2}><input {...t('company_address')} /></Field>
@@ -56,19 +56,19 @@ function Company() {
           </div>
         </Field>
         <h3>Funcionamiento</h3>
-        <Field label="Temporada actual"><input type="number" {...t('season')} /></Field>
-        <Field label="Usuarios autorizados incluidos"><input type="number" {...t('included_users')} /></Field>
-        <Field label="Días de deuda para incumplimiento grave"><input type="number" {...t('overdue_days')} /></Field>
-        <Field label="Antelación mínima para botadura (horas)"><input type="number" {...t('launch_min_notice_hours')} /></Field>
+        <Field info="ajustes.season" label="Temporada actual"><input type="number" {...t('season')} /></Field>
+        <Field info="ajustes.included" label="Usuarios autorizados incluidos"><input type="number" {...t('included_users')} /></Field>
+        <Field info="ajustes.overdue" label="Días de deuda para incumplimiento grave"><input type="number" {...t('overdue_days')} /></Field>
+        <Field info="ajustes.notice" label="Antelación mínima para botadura (horas)"><input type="number" {...t('launch_min_notice_hours')} /></Field>
         <h3>Estado del mar</h3>
-        <Field label="Latitud de la marina" hint="Se usa si el móvil no da su GPS"><input {...t('marina_lat')} /></Field>
+        <Field info="ajustes.coords" label="Latitud de la marina" hint="Se usa si el móvil no da su GPS"><input {...t('marina_lat')} /></Field>
         <Field label="Longitud de la marina"><input {...t('marina_lon')} /></Field>
-        <Field label="Precaución con viento desde (nudos)"><input type="number" {...t('wx_wind_caution_kn')} /></Field>
+        <Field info="ajustes.thresholds" label="Precaución con viento desde (nudos)"><input type="number" {...t('wx_wind_caution_kn')} /></Field>
         <Field label="No recomendable con viento desde (nudos)"><input type="number" {...t('wx_wind_nogo_kn')} /></Field>
         <Field label="No recomendable con rachas desde (nudos)"><input type="number" {...t('wx_gust_nogo_kn')} /></Field>
         <Field label="Precaución con olas desde (m)"><input type="number" step="0.1" {...t('wx_wave_caution_m')} /></Field>
         <Field label="No recomendable con olas desde (m)"><input type="number" step="0.1" {...t('wx_wave_nogo_m')} /></Field>
-        <Field label="Clave API comercial de Open-Meteo" hint="Necesaria para uso comercial. Vacío = API gratuita (solo uso no comercial)"><input {...t('weather_api_key')} autoComplete="off" /></Field>
+        <Field info="ajustes.apikey" label="Clave API comercial de Open-Meteo" hint="Necesaria para uso comercial. Vacío = API gratuita (solo uso no comercial)"><input {...t('weather_api_key')} autoComplete="off" /></Field>
       </div>
       <div style={{ marginTop: 16 }}><button className="btn primary" onClick={save}>Guardar</button></div>
     </div>
@@ -88,7 +88,7 @@ function ContractText() {
       </p>
       <Field label="Horarios"><textarea value={f.contract_schedule || ''} onChange={(e) => setF({ ...f, contract_schedule: e.target.value })} style={{ minHeight: 180, fontFamily: 'ui-monospace, monospace', fontSize: '.85rem' }} /></Field>
       <div style={{ height: 12 }} />
-      <Field label="Cláusulas"><textarea value={f.contract_clauses || ''} onChange={(e) => setF({ ...f, contract_clauses: e.target.value })} style={{ minHeight: 420, fontFamily: 'ui-monospace, monospace', fontSize: '.85rem' }} /></Field>
+      <Field info="ajustes.clauses" label="Cláusulas"><textarea value={f.contract_clauses || ''} onChange={(e) => setF({ ...f, contract_clauses: e.target.value })} style={{ minHeight: 420, fontFamily: 'ui-monospace, monospace', fontSize: '.85rem' }} /></Field>
       <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
         <button className="btn primary" onClick={save}>Guardar</button>
         <a className="btn" href="/api/contract-template.pdf" target="_blank" rel="noreferrer">Ver contrato en blanco</a>

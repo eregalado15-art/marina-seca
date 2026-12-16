@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, eur, fdate } from '../api.js';
-import { useData, Badge, ErrorBox, Loading, Empty, useToast } from '../ui.jsx';
+import { useData, Badge, ErrorBox, Loading, Empty, useToast, Info } from '../ui.jsx';
 import { ContractEditor } from '../forms.jsx';
 
 export default function Contracts() {
@@ -21,26 +21,27 @@ export default function Contracts() {
   return (
     <>
       <div className="page-head">
-        <h1>Contratos</h1>
+        <h1>Contratos <Info k="contratos.pdf" /></h1>
         <a className="btn" href="/api/contract-template.pdf" target="_blank" rel="noreferrer">Contrato en blanco (PDF)</a>
         <button className="btn primary" onClick={() => setModal({})}>+ Nuevo contrato</button>
       </div>
       <div className="toolbar">
-        <select value={s} onChange={(e) => setSeason(e.target.value)} style={{ width: 120 }}>
+        <select value={s} onChange={(e) => setSeason(e.target.value)} style={{ width: 120 }} aria-label="Temporada">
           {[0, 1, 2].map((i) => { const y = Number(settings.data?.season || new Date().getFullYear()) - i + 1; return <option key={y} value={y}>{y}</option>; })}
         </select>
+        <Info k="contratos.season" />
         <div className="seg">
           {[['', 'Todos'], ['borrador', `Borrador (${cnt('borrador')})`], ['enviado', `Enviados (${cnt('enviado')})`], ['firmado', `Firmados (${cnt('firmado')})`], ['sinfacturar', 'Firmados sin facturar']].map(([k, l]) => (
             <button key={k} className={status === k ? 'on' : ''} onClick={() => setStatus(k)}>{l}</button>
           ))}
         </div>
-        <input type="search" className="grow" placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" className="grow" placeholder="Buscar…" value={q} onChange={(e) => setQ(e.target.value)} /> <Info k="contratos.status" />
       </div>
       <ErrorBox error={error} />
       {!data ? <Loading /> : list.length === 0 ? <Empty>No hay contratos.</Empty> : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Nº</th><th>Cliente</th><th className="desktop-only">Servicios</th><th>Plaza</th><th className="num">Total</th><th className="num desktop-only">Cobrado</th><th>Estado</th><th /></tr></thead>
+            <thead><tr><th>Nº</th><th>Cliente</th><th className="desktop-only">Servicios</th><th>Plaza</th><th className="num">Total <Info k="contratos.total" /></th><th className="num desktop-only">Cobrado</th><th>Estado</th><th /></tr></thead>
             <tbody>
               {list.map((k) => (
                 <tr key={k.id}>

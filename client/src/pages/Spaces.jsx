@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
-import { useData, Modal, Field, ErrorBox, Loading, useToast, STATUS_LABEL } from '../ui.jsx';
+import { useData, Modal, Field, ErrorBox, Loading, useToast, STATUS_LABEL, Info } from '../ui.jsx';
 import { useAuth } from '../App.jsx';
 
 export default function Spaces() {
@@ -26,7 +26,7 @@ export default function Spaces() {
       <div className="page-head">
         <h1>Plazas</h1>
         {isAdmin && <button className="btn" onClick={() => setModal({ t: 'zone' })}>+ Zona</button>}
-        {isAdmin && <button className="btn primary" onClick={() => setModal({ t: 'bulk' })}>+ Añadir plazas</button>}
+        {isAdmin && <><button className="btn primary" onClick={() => setModal({ t: 'bulk' })}>+ Añadir plazas</button><Info k="plazas.add" /></>}
       </div>
       <div className="toolbar">
         <div className="seg">
@@ -34,14 +34,14 @@ export default function Spaces() {
             <button key={k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>
           ))}
         </div>
-        <input type="search" className="grow" placeholder="Buscar plaza, cliente, matrícula…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" className="grow" placeholder="Buscar plaza, cliente, matrícula…" value={q} onChange={(e) => setQ(e.target.value)} /> <Info k="plazas.filter" />
       </div>
       <div className="legend">
         <span><i style={{ background: '#f2fbf5', border: '1px solid #bfe6cc' }} />Libre</span>
         <span><i style={{ background: '#eef4fd', border: '1px solid #c6d9f5' }} />Ocupada</span>
         <span><i style={{ background: '#f4f0fe', border: '1px solid #d9cefb' }} />Propia / taller</span>
         <span><i style={{ background: '#f1f3f6' }} />Bloqueada</span>
-        <span><i style={{ background: '#f2a600' }} />Contrato sin firmar</span>
+        <span><i style={{ background: '#f2a600' }} />Contrato sin firmar</span> <Info k="plazas.legend" />
       </div>
       {zones.data.map((z) => {
         const list = shown.filter((s) => s.zone_id === z.id);
@@ -52,7 +52,7 @@ export default function Spaces() {
           <div className="zone" key={z.id}>
             <div className="zone-head">
               <i style={{ background: z.color }} /><h2>{z.name}</h2>
-              <span className="muted">{used}/{total.length} ocupadas</span>
+              <span className="muted">{used}/{total.length} ocupadas</span>{z.id === zones.data[0]?.id && <Info k="plazas.zone" />}
               {isAdmin && <button className="link" onClick={() => setModal({ t: 'zone', zone: z })}>Editar</button>}
             </div>
             <div className="slots">

@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { fetchWeather, searchPlaces, placeName } from '../wxclient.js';
-import { ErrorBox, Loading, BarChart } from '../ui.jsx';
+import { ErrorBox, Loading, BarChart, Info } from '../ui.jsx';
 import { WX_STATUS, WxBadge, wxIcon, wxText, dirName, Arrow, beaufort } from '../weather.jsx';
 
 const DAY = (d) => new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -56,29 +56,29 @@ export default function Sea() {
       <div className={`wx-hero ${st.cls}`}>
         <div className="wx-hero-icon">{wxIcon(c.code)}</div>
         <div style={{ flex: 1 }}>
-          <div className="wx-hero-status">{st.icon} {st.label}</div>
+          <div className="wx-hero-status">{st.icon} {st.label} <Info k="mar.now" /></div>
           <div className="muted">{wxText(c.code)} · {Math.round(c.temp)} °C{c.reasons.length ? ` · ${c.reasons.join(', ')}` : ''}</div>
         </div>
       </div>
 
       <div className="stats">
-        <div className="stat"><span className="stat-label">Viento</span><strong>{Math.round(c.wind)} kn <Arrow deg={c.wind_dir} /></strong><span className="stat-sub">{dirName(c.wind_dir)} · fuerza {beaufort(c.wind)} Beaufort</span></div>
-        <div className="stat"><span className="stat-label">Rachas</span><strong>{Math.round(c.gust)} kn</strong><span className="stat-sub">{Math.round(c.gust * 1.852)} km/h</span></div>
-        <div className="stat"><span className="stat-label">Olas</span><strong>{c.wave != null ? `${c.wave.toFixed(1)} m` : '—'} {c.wave != null && <Arrow deg={c.wave_dir} />}</strong><span className="stat-sub">{c.wave_period ? `periodo ${c.wave_period.toFixed(0)} s · de ${dirName(c.wave_dir)}` : wx.has_marine ? '' : 'Sin datos marinos en este punto'}</span></div>
-        <div className="stat"><span className="stat-label">Temperatura del agua</span><strong>{c.sst != null ? `${c.sst.toFixed(1)} °C` : '—'}</strong><span className="stat-sub">Aire {Math.round(c.temp)} °C</span></div>
+        <div className="stat"><span className="stat-label">Viento <Info k="mar.windNow" /></span><strong>{Math.round(c.wind)} kn <Arrow deg={c.wind_dir} /></strong><span className="stat-sub">{dirName(c.wind_dir)} · fuerza {beaufort(c.wind)} Beaufort</span></div>
+        <div className="stat"><span className="stat-label">Rachas <Info k="mar.gustNow" /></span><strong>{Math.round(c.gust)} kn</strong><span className="stat-sub">{Math.round(c.gust * 1.852)} km/h</span></div>
+        <div className="stat"><span className="stat-label">Olas <Info k="mar.waveNow" /></span><strong>{c.wave != null ? `${c.wave.toFixed(1)} m` : '—'} {c.wave != null && <Arrow deg={c.wave_dir} />}</strong><span className="stat-sub">{c.wave_period ? `periodo ${c.wave_period.toFixed(0)} s · de ${dirName(c.wave_dir)}` : wx.has_marine ? '' : 'Sin datos marinos en este punto'}</span></div>
+        <div className="stat"><span className="stat-label">Temperatura del agua <Info k="mar.sst" /></span><strong>{c.sst != null ? `${c.sst.toFixed(1)} °C` : '—'}</strong><span className="stat-sub">Aire {Math.round(c.temp)} °C</span></div>
       </div>
 
       <div className="grid-2">
-        <div className="card"><h3>Viento y rachas, próximas 24 h (nudos)</h3>
+        <div className="card"><h3>Viento y rachas, próximas 24 h (nudos) <Info k="mar.wind" /></h3>
           <BarChart data={chartData} series={[{ key: 'wind', label: 'Viento', color: 'var(--series-1)' }, { key: 'gust', label: 'Rachas', color: 'var(--series-2)' }]} format={(v) => `${v} kn`} height={170} />
         </div>
-        <div className="card"><h3>Altura de ola, próximas 24 h (metros)</h3>
+        <div className="card"><h3>Altura de ola, próximas 24 h (metros) <Info k="mar.waves" /></h3>
           {wx.has_marine ? <BarChart data={chartData} series={[{ key: 'wave', label: 'Ola', color: 'var(--series-3)' }]} format={(v) => `${v} m`} height={170} /> : <p className="muted">La previsión marina no está disponible para esta ubicación (posiblemente es tierra adentro).</p>}
         </div>
       </div>
 
       <div className="card">
-        <h3>Hora a hora</h3>
+        <h3>Hora a hora <Info k="mar.hourly" /></h3>
         <div className="table-wrap" style={{ border: 0 }}>
           <table>
             <thead><tr><th>Hora</th><th /><th className="num">Viento</th><th className="num">Rachas</th><th className="num">Olas</th><th className="num desktop-only">Lluvia</th><th>Estado</th></tr></thead>
@@ -100,7 +100,7 @@ export default function Sea() {
       </div>
 
       <div className="card">
-        <h3>Próximos 7 días (de 10 a 19 h)</h3>
+        <h3>Próximos 7 días (de 10 a 19 h) <Info k="mar.week" /></h3>
         <div className="list">
           {wx.daily.map((d) => (
             <div key={d.date} className="wx-day">
@@ -145,7 +145,7 @@ function LocationBar({ place, locating, gpsDenied, onGps, onMarina, onPick }) {
         <h1>Estado del mar</h1>
       </div>
       <div className="loc-bar card">
-        <div className="loc-now">
+        <div className="loc-now"><Info k="mar.location" />
           <span className="loc-icon">{place?.source === 'gps' ? '📍' : place?.source === 'marina' ? '⚓' : '🧭'}</span>
           <span>
             <b>{label}</b>

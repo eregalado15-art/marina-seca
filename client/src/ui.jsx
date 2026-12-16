@@ -1,4 +1,6 @@
 import { useEffect, useState, useCallback, createContext, useContext } from 'react';
+import Info from './info.jsx';
+export { Info };
 
 // ---------- Datos remotos ----------
 export function useData(loader, deps = []) {
@@ -63,10 +65,10 @@ export function Modal({ title, onClose, children, footer, wide }) {
   );
 }
 
-export function Field({ label, children, hint, span }) {
+export function Field({ label, children, hint, span, info }) {
   return (
     <label className={`field ${span ? 'span-' + span : ''}`}>
-      <span>{label}</span>
+      <span>{label}{info && <Info k={info} />}</span>
       {children}
       {hint && <small>{hint}</small>}
     </label>
@@ -110,10 +112,10 @@ export function Empty({ children }) { return <div className="empty">{children}</
 export function Loading() { return <div className="empty">Cargando…</div>; }
 export function ErrorBox({ error }) { return error ? <div className="error-box">{error}</div> : null; }
 
-export function Stat({ label, value, sub, tone, onClick }) {
+export function Stat({ label, value, sub, tone, onClick, info }) {
   return (
     <button type="button" className={`stat ${tone || ''}`} onClick={onClick} disabled={!onClick}>
-      <span className="stat-label">{label}</span>
+      <span className="stat-label">{label}{info && <Info k={info} />}</span>
       <strong>{value}</strong>
       {sub && <span className="stat-sub">{sub}</span>}
     </button>

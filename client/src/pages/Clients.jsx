@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, eur } from '../api.js';
-import { useData, Empty, ErrorBox, Loading } from '../ui.jsx';
+import { useData, Empty, ErrorBox, Loading, Info } from '../ui.jsx';
 import { QuickSignup } from '../forms.jsx';
 
 export default function Clients() {
@@ -13,18 +13,18 @@ export default function Clients() {
     <>
       <div className="page-head">
         <h1>Clientes</h1>
-        <a className="btn desktop-only" href="/api/export/clientes.csv">Exportar CSV</a>
-        <button className="btn primary" onClick={() => setShowNew(true)}>+ Alta rápida</button>
+        <a className="btn desktop-only" href="/api/export/clientes.csv">Exportar CSV</a><span className="desktop-only"> <Info k="clientes.csv" /></span>
+        <button className="btn primary" onClick={() => setShowNew(true)}>+ Alta rápida</button> <Info k="clientes.quick" />
       </div>
       <div className="toolbar">
-        <input type="search" placeholder="Buscar por nombre, DNI, teléfono, email, matrícula, HIN o plaza…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" placeholder="Buscar por nombre, DNI, teléfono, email, matrícula, HIN o plaza…" value={q} onChange={(e) => setQ(e.target.value)} /> <Info k="clientes.search" />
       </div>
       <ErrorBox error={error} />
       {!data ? <Loading /> : data.length === 0 ? <Empty>No hay clientes que coincidan.</Empty> : (
         <>
           <div className="table-wrap desktop-only">
             <table>
-              <thead><tr><th>Cliente</th><th>Teléfono</th><th>Embarcación · plaza</th><th className="num">Pendiente</th><th className="num">Vencido</th></tr></thead>
+              <thead><tr><th>Cliente</th><th>Teléfono</th><th>Embarcación · plaza</th><th className="num">Pendiente <Info k="clientes.pending" /></th><th className="num">Vencido <Info k="clientes.overdue" /></th></tr></thead>
               <tbody>
                 {data.map((c) => (
                   <tr key={c.id} className="click" onClick={() => nav(`/clientes/${c.id}`)}>

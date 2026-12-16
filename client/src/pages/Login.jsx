@@ -1,3 +1,4 @@
+import { Info } from '../ui.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { api, fdate, todayISO } from '../api.js';
 
@@ -10,10 +11,10 @@ export default function Login({ onLogin }) {
     <div className="login">
       <div className="login-card">
         <h1><img src="/icon.svg" alt="" /> Marina seca</h1>
-        <div className="seg login-tabs" role="tablist">
+        <div className="login-tabs-wrap"><div className="seg login-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'request'} className={tab === 'request' ? 'on' : ''} onClick={() => setTab('request')}>⚓ Solicitar botadura</button>
           <button type="button" role="tab" aria-selected={tab === 'login'} className={tab === 'login' ? 'on' : ''} onClick={() => setTab('login')}>Acceso personal</button>
-        </div>
+        </div><Info k="acceso.tabs" /></div>
         {tab === 'login' ? <LoginForm onLogin={onLogin} /> : <RequestForm />}
       </div>
     </div>
@@ -45,7 +46,7 @@ function LoginForm({ onLogin }) {
 
 const SAVED = 'botada_mis_datos';
 const AVISO = 'La solicitud de botadura no implica confirmación por posibles motivos de volumen, clima, autorizaciones o motivos externos a la empresa.';
-const Aviso = () => <div className="warn-box" role="note" style={{ margin: 0, textAlign: 'left' }}>⚠ {AVISO}</div>;
+const Aviso = () => <div className="warn-box" role="note" style={{ margin: 0, textAlign: 'left' }}>⚠ {AVISO}<Info k="acceso.aviso" /></div>;
 const nextHour = () => `${String(Math.min(Math.max(new Date().getHours() + 2, 9), 19)).padStart(2, '0')}:00`;
 
 function RequestForm() {
@@ -86,7 +87,7 @@ function RequestForm() {
     <form onSubmit={submit}>
       <p className="muted" style={{ margin: 0 }}>¿Eres cliente? Pide aquí que te preparemos la moto, sin necesidad de usuario. Se atiende por orden de petición.</p>
       {err && <div className="error-box">{err}</div>}
-      <label className="field"><span>Nombre y apellidos</span><input autoComplete="name" value={f.name} onChange={set('name')} required minLength={3} maxLength={80} /></label>
+      <label className="field"><span>Nombre y apellidos<Info k="acceso.form" /></span><input autoComplete="name" value={f.name} onChange={set('name')} required minLength={3} maxLength={80} /></label>
       <div className="login-row">
         <label className="field"><span>Día</span><input type="date" value={f.desired_date} min={todayISO()} max={maxDate} onChange={set('desired_date')} required /></label>
         <label className="field"><span>Hora</span><input type="time" step="900" value={f.desired_time} onChange={set('desired_time')} required /></label>
@@ -98,7 +99,7 @@ function RequestForm() {
       <label className="hp" aria-hidden="true">Web<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></label>
       <Aviso />
       <button className="btn primary" disabled={busy}>{busy ? 'Enviando…' : 'Enviar solicitud'}</button>
-      <p className="muted small-print">Solo el titular al corriente de pago, o una persona autorizada por él, puede pedir botadura. Usaremos estos datos únicamente para gestionar tu solicitud.</p>
+      <p className="muted small-print">Solo el titular al corriente de pago, o una persona autorizada por él, puede pedir botadura. Usaremos estos datos únicamente para gestionar tu solicitud.<Info k="acceso.spam" /></p>
     </form>
   );
 }

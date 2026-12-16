@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
-import { useData, ErrorBox, Loading, Empty, Badge, Stat } from '../ui.jsx';
+import { useData, ErrorBox, Loading, Empty, Badge, Stat, Info } from '../ui.jsx';
 import { DocStatus } from '../docs.jsx';
 
 export default function Documents() {
@@ -21,9 +21,9 @@ export default function Documents() {
         <div className="warn-box">Esta instalación guarda los archivos en un disco temporal: en la demo gratuita se borran al reiniciar. En producción hay que configurar un disco persistente (UPLOAD_DIR) o un almacenamiento S3/R2 (STORAGE=s3).</div>
       )}
       <div className="stats">
-        <Stat label="Con documentación completa" value={data.length - bad.length} tone="good" onClick={() => setFilter('todos')} />
-        <Stat label="Falta o está caducada" value={bad.length} tone={bad.length ? 'bad' : ''} onClick={() => setFilter('problemas')} />
-        <Stat label="Caduca en 30 días" value={expiring.length} onClick={() => setFilter('caducan')} />
+        <Stat label="Con documentación completa" info="documentacion.ok" value={data.length - bad.length} tone="good" onClick={() => setFilter('todos')} />
+        <Stat label="Falta o está caducada" info="documentacion.bad" value={bad.length} tone={bad.length ? 'bad' : ''} onClick={() => setFilter('problemas')} />
+        <Stat label="Caduca en 30 días" info="documentacion.soon" value={expiring.length} onClick={() => setFilter('caducan')} />
       </div>
       <div className="toolbar">
         <div className="seg">

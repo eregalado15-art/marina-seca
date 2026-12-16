@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, eur, fdate, ftime, todayISO } from '../api.js';
-import { useData, usePolling, Modal, Field, Badge, ClientPicker, CHANNELS, Empty, ErrorBox, useToast } from '../ui.jsx';
+import { useData, usePolling, Modal, Field, Badge, ClientPicker, CHANNELS, Empty, ErrorBox, useToast , Info } from '../ui.jsx';
 import { AuthBadge, DocStatus } from '../docs.jsx';
 import { WeatherStrip } from '../weather.jsx';
 
@@ -47,8 +47,8 @@ export default function Launches() {
       <div className="page-head">
         <h1>Agenda de botaduras</h1>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button className="btn" onClick={copyLink} title="Formulario para que los clientes pidan botadura sin usuario">🔗 Enlace para clientes</button>
-          <button className="btn primary" onClick={() => setShowNew(true)}>+ Nueva solicitud</button>
+          <button className="btn" onClick={copyLink} title="Formulario para que los clientes pidan botadura sin usuario">🔗 Enlace para clientes</button> <Info k="botaduras.link" />
+          <button className="btn primary" onClick={() => setShowNew(true)}>+ Nueva solicitud</button> <Info k="botaduras.new" />
         </div>
       </div>
       {web.data?.length > 0 && <WebRequests items={web.data} onDone={afterWeb} goTo={setDate} />}
@@ -59,7 +59,7 @@ export default function Launches() {
         </div>
         <button className="btn small" onClick={() => setDate(addDays(date, -1))} aria-label="Día anterior">‹</button>
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{ width: 170 }} />
-        <button className="btn small" onClick={() => setDate(addDays(date, 1))} aria-label="Día siguiente">›</button>
+        <button className="btn small" onClick={() => setDate(addDays(date, 1))} aria-label="Día siguiente">›</button> <Info k="botaduras.days" />
         {upcoming.data?.filter((u) => u.desired_date !== date).slice(0, 5).map((u) => (
           <button key={u.desired_date} className="btn small" onClick={() => setDate(u.desired_date)}>{fdate(u.desired_date)} · {u.n}</button>
         ))}
@@ -70,7 +70,7 @@ export default function Launches() {
         Se atiende por estricto orden de petición. El número indica la posición en la cola según la hora en la que se pidió.
       </p>
 
-      <h3>En cola ({active.length})</h3>
+      <h3>En cola ({active.length}) <Info k="botaduras.queue" /></h3>
       <div className="queue">
         {active.length === 0 && <Empty>No hay solicitudes pendientes para {fdate(date)}.</Empty>}
         {active.map((l, i) => (
@@ -84,7 +84,7 @@ export default function Launches() {
       </div>
 
       {inWater.length > 0 && <>
-        <h3 style={{ marginTop: 20 }}>En el agua ({inWater.length})</h3>
+        <h3 style={{ marginTop: 20 }}>En el agua ({inWater.length}) <Info k="botaduras.water" /></h3>
         <div className="queue">
           {inWater.map((l) => (
             <QItem key={l.id} l={l} pos="🌊">
@@ -95,7 +95,7 @@ export default function Launches() {
       </>}
 
       {done.length > 0 && <>
-        <h3 style={{ marginTop: 20 }}>Finalizadas / anuladas ({done.length})</h3>
+        <h3 style={{ marginTop: 20 }}>Finalizadas / anuladas ({done.length}) <Info k="botaduras.done" /></h3>
         <div className="queue">
           {done.map((l) => (
             <QItem key={l.id} l={l} pos="✓">
@@ -128,7 +128,7 @@ function QItem({ l, pos, children }) {
           {l.launched_at && ` · botadura ${ftime(l.launched_at)}`}
           {l.returned_at && ` · retirada ${ftime(l.returned_at)}`}
         </div>
-        <span className="who">Viene: {l.authorized_name ? <>{l.authorized_name} (autorizado{l.authorized_dni ? `, ${l.authorized_dni}` : ''}) {l.authorized_state !== 'vigente' && <AuthBadge state={l.authorized_state} />}</> : 'el titular'}</span>
+        <span className="who">Viene{pos === 1 && <Info k="botaduras.who" />}: {l.authorized_name ? <>{l.authorized_name} (autorizado{l.authorized_dni ? `, ${l.authorized_dni}` : ''}) {l.authorized_state !== 'vigente' && <AuthBadge state={l.authorized_state} />}</> : 'el titular'}</span>
         {l.notes && <div className="qmeta">📝 {l.notes}</div>}
         {l.overdue > 0 && <div className="debt-flag">⚠ Debe {eur(l.overdue)} vencidos: según contrato no puede solicitar botadura</div>}
       </div>
@@ -207,7 +207,7 @@ function WebRequests({ items, onDone, goTo }) {
   };
   return (
     <div className="card" style={{ marginBottom: 16 }}>
-      <h3 style={{ marginTop: 0 }}>🌐 Solicitudes web por validar ({items.length})</h3>
+      <h3 style={{ marginTop: 0 }}>🌐 Solicitudes web por validar ({items.length}) <Info k="botaduras.web" /></h3>
       <p className="muted" style={{ marginTop: 0, fontSize: '.88rem' }}>
         Llegan desde el formulario de la pantalla de acceso. Comprueba quién es y asígnala a su cliente: entrará en la cola conservando la hora en que la pidió.
       </p>

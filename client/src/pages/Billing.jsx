@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, eur, fdate, todayISO } from '../api.js';
-import { useData, Badge, ErrorBox, Loading, Empty, useToast } from '../ui.jsx';
+import { useData, Badge, ErrorBox, Loading, Empty, useToast, Info } from '../ui.jsx';
 import { ChargeForm, PaymentForm } from '../forms.jsx';
 import { useAuth } from '../App.jsx';
 
@@ -24,7 +24,7 @@ export default function Billing() {
       <div className="page-head">
         <h1>Cargos y cobros</h1>
         <a className="btn desktop-only" href="/api/export/cargos.csv">Exportar CSV</a>
-        <button className="btn primary" onClick={() => setModal({ t: 'new' })}>+ Cargo / servicio extra</button>
+        <button className="btn primary" onClick={() => setModal({ t: 'new' })}>+ Cargo / servicio extra</button> <Info k="cobros.new" />
       </div>
       <div className="toolbar">
         <div className="seg">
@@ -32,10 +32,10 @@ export default function Billing() {
             <button key={k} className={status === k ? 'on' : ''} onClick={() => setStatus(k)}>{l}</button>
           ))}
         </div>
-        <input type="search" className="grow" placeholder="Cliente, concepto o nº factura…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" className="grow" placeholder="Cliente, concepto o nº factura…" value={q} onChange={(e) => setQ(e.target.value)} /> <Info k="cobros.filter" />
       </div>
       <ErrorBox error={error} />
-      {data && <p className="muted" style={{ marginTop: 0 }}>{data.length} cargos · total {eur(total)} {pend > 0 && <>· <b style={{ color: 'var(--bad)' }}>pendiente {eur(pend)}</b></>}</p>}
+      {data && <p className="muted" style={{ marginTop: 0 }}>{data.length} cargos · total {eur(total)} {pend > 0 && <>· <b style={{ color: 'var(--bad)' }}>pendiente {eur(pend)}</b></>}<Info k="cobros.summary" /> <Info k="cobros.pay" /></p>}
       {!data ? <Loading /> : data.length === 0 ? <Empty>No hay cargos.</Empty> : (
         <>
         <div className="list mobile-only">
@@ -55,7 +55,7 @@ export default function Billing() {
         </div>
         <div className="table-wrap desktop-only">
           <table>
-            <thead><tr><th>Fecha</th><th>Cliente · concepto</th><th className="num">Importe</th><th className="num desktop-only">Pagado</th><th className="desktop-only">Vence</th><th className="desktop-only">Facturado / enviado</th><th>Estado</th><th /></tr></thead>
+            <thead><tr><th>Fecha</th><th>Cliente · concepto</th><th className="num">Importe</th><th className="num desktop-only">Pagado</th><th className="desktop-only">Vence</th><th className="desktop-only">Facturado / enviado <Info k="cobros.invoiced" /></th><th>Estado</th><th /></tr></thead>
             <tbody>
               {data.map((c) => {
                 const late = ['pendiente', 'parcial'].includes(c.status) && c.due_date < today;

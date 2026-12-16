@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { api, eur, fdate, ftime } from '../api.js';
-import { useData, usePolling, Stat, Loading, ErrorBox } from '../ui.jsx';
+import { useData, usePolling, Stat, Loading, ErrorBox , Info } from '../ui.jsx';
 import { WeatherStrip } from '../weather.jsx';
 import { todayISO } from '../api.js';
 
@@ -19,23 +19,23 @@ export default function Dashboard() {
       <WeatherStrip date={todayISO()} />
       <h3>Hoy</h3>
       <div className="stats">
-        <Stat label="Botaduras pendientes hoy" value={(lt.pendiente || 0) + (lt.confirmada || 0)} sub={`${lt.en_agua || 0} motos en el agua`} onClick={() => nav('/botaduras')} />
-        {d.web_pending > 0 && <Stat label="Solicitudes web por validar" value={d.web_pending} tone="bad" sub="Pedidas desde el formulario público" onClick={() => nav('/botaduras')} />}
-        <Stat label="Plazas libres" value={free} sub={`Ocupación ${occ}% · ${d.spaces.total} plazas`} onClick={() => nav('/plazas')} />
-        <Stat label="Incidencias abiertas" value={d.open_incidents} tone={d.open_incidents ? 'bad' : ''} onClick={() => nav('/incidencias')} />
-        <Stat label="Documentación pendiente" value={d.docs_issues} sub="Falta o está caducada" tone={d.docs_issues ? 'bad' : ''} onClick={() => nav('/documentacion')} />
-        <Stat label="Autorizaciones sin firmar / caducadas" value={d.auth_pending} onClick={() => nav('/autorizados')} />
-        <Stat label="Clientes activos" value={d.clients} onClick={() => nav('/clientes')} />
+        <Stat label="Botaduras pendientes hoy" info="inicio.launches" value={(lt.pendiente || 0) + (lt.confirmada || 0)} sub={`${lt.en_agua || 0} motos en el agua`} onClick={() => nav('/botaduras')} />
+        {d.web_pending > 0 && <Stat label="Solicitudes web por validar" info="inicio.web" value={d.web_pending} tone="bad" sub="Pedidas desde el formulario público" onClick={() => nav('/botaduras')} />}
+        <Stat label="Plazas libres" info="inicio.spaces" value={free} sub={`Ocupación ${occ}% · ${d.spaces.total} plazas`} onClick={() => nav('/plazas')} />
+        <Stat label="Incidencias abiertas" info="inicio.incidents" value={d.open_incidents} tone={d.open_incidents ? 'bad' : ''} onClick={() => nav('/incidencias')} />
+        <Stat label="Documentación pendiente" info="inicio.docs" value={d.docs_issues} sub="Falta o está caducada" tone={d.docs_issues ? 'bad' : ''} onClick={() => nav('/documentacion')} />
+        <Stat label="Autorizaciones sin firmar / caducadas" info="inicio.auth" value={d.auth_pending} onClick={() => nav('/autorizados')} />
+        <Stat label="Clientes activos" info="inicio.clients" value={d.clients} onClick={() => nav('/clientes')} />
       </div>
       <h3>Dinero</h3>
       <div className="stats">
-        <Stat label={`Facturado ${d.season}`} value={eur(d.billed)} onClick={() => nav('/cobros')} />
-        <Stat label={`Cobrado ${d.season}`} value={eur(d.collected)} tone="good" onClick={() => nav('/cobros')} />
-        <Stat label="Deuda vencida" value={eur(d.debt_total)} sub={`${d.debtors} morosos`} tone={d.debt_total ? 'bad' : ''} onClick={() => nav('/morosos')} />
-        <Stat label="Contratos sin firmar" value={d.pending_signature} sub={d.uncharged_contracts ? `${d.uncharged_contracts} firmados sin facturar` : 'Todos los firmados facturados'} onClick={() => nav('/contratos')} />
+        <Stat label={`Facturado ${d.season}`} info="inicio.billed" value={eur(d.billed)} onClick={() => nav('/cobros')} />
+        <Stat label={`Cobrado ${d.season}`} info="inicio.collected" value={eur(d.collected)} tone="good" onClick={() => nav('/cobros')} />
+        <Stat label="Deuda vencida" info="inicio.debt" value={eur(d.debt_total)} sub={`${d.debtors} morosos`} tone={d.debt_total ? 'bad' : ''} onClick={() => nav('/morosos')} />
+        <Stat label="Contratos sin firmar" info="inicio.contracts" value={d.pending_signature} sub={d.uncharged_contracts ? `${d.uncharged_contracts} firmados sin facturar` : 'Todos los firmados facturados'} onClick={() => nav('/contratos')} />
       </div>
       <div className="card">
-        <h3>Actividad reciente del equipo</h3>
+        <h3>Actividad reciente del equipo <Info k="inicio.activity" /></h3>
         {d.recent.length === 0 ? <p className="muted">Todavía no hay actividad.</p> : (
           <div className="list">
             {d.recent.map((a) => (

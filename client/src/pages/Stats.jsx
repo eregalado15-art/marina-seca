@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api, eur } from '../api.js';
-import { useData, Loading, ErrorBox, BarChart, HBars, Stat, INCIDENT_TYPES, PAYMENT_METHODS } from '../ui.jsx';
+import { useData, Loading, ErrorBox, BarChart, HBars, Stat, INCIDENT_TYPES, PAYMENT_METHODS, Info } from '../ui.jsx';
 
 const MONTHS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 const WD = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -40,42 +40,42 @@ export default function Stats() {
         </select>
       </div>
       <div className="stats">
-        <Stat label="Facturado" value={eur(billed)} />
-        <Stat label="Cobrado" value={eur(collected)} sub={billed ? `${Math.round((collected / billed) * 100)}% de lo facturado` : ''} tone="good" />
-        <Stat label="Ocupación" value={`${totalSpaces ? Math.round((usedSpaces / totalSpaces) * 100) : 0}%`} sub={`${usedSpaces} de ${totalSpaces} plazas`} />
-        <Stat label="Botaduras realizadas" value={launches} sub={`${noshow} no presentados`} />
+        <Stat info="stats.billed" label="Facturado" value={eur(billed)} />
+        <Stat info="stats.collected" label="Cobrado" value={eur(collected)} sub={billed ? `${Math.round((collected / billed) * 100)}% de lo facturado` : ''} tone="good" />
+        <Stat info="stats.occupancy" label="Ocupación" value={`${totalSpaces ? Math.round((usedSpaces / totalSpaces) * 100) : 0}%`} sub={`${usedSpaces} de ${totalSpaces} plazas`} />
+        <Stat info="stats.launches" label="Botaduras realizadas" value={launches} sub={`${noshow} no presentados`} />
       </div>
       <div className="grid-2">
         <div className="card">
-          <h3>Facturación y cobros por mes</h3>
+          <h3>Facturación y cobros por mes <Info k="stats.monthly" /></h3>
           <BarChart data={months} format={eur} series={[{ key: 'billed', label: 'Facturado', color: 'var(--series-1)' }, { key: 'collected', label: 'Cobrado', color: 'var(--series-2)' }]} />
         </div>
         <div className="card">
-          <h3>Botaduras por mes</h3>
+          <h3>Botaduras por mes <Info k="stats.launchesMonth" /></h3>
           <BarChart data={months} series={[{ key: 'launches', label: 'Botaduras', color: 'var(--series-1)' }]} />
         </div>
         <div className="card">
-          <h3>Ingresos por plan y servicio contratado</h3>
+          <h3>Ingresos por plan y servicio contratado <Info k="stats.products" /></h3>
           <HBars rows={s.by_product.map((p) => ({ label: `${p.name} (${p.n})`, value: p.total }))} format={eur} />
         </div>
         <div className="card">
-          <h3>Servicios extra puntuales</h3>
+          <h3>Servicios extra puntuales <Info k="stats.extras" /></h3>
           {s.extras.length ? <HBars rows={s.extras.map((p) => ({ label: `${p.name} (${p.n})`, value: p.total }))} format={eur} /> : <p className="muted">Sin servicios extra.</p>}
         </div>
         <div className="card">
-          <h3>Ocupación por zona</h3>
+          <h3>Ocupación por zona <Info k="stats.zones" /></h3>
           <HBars rows={s.occupancy_by_zone.map((z) => ({ label: `${z.name} (${z.used || 0}/${z.total})`, value: z.total ? Math.round(((z.used || 0) / z.total) * 100) : 0, color: z.color }))} format={(v) => `${v}%`} />
         </div>
         <div className="card">
-          <h3>Días con más botaduras</h3>
+          <h3>Días con más botaduras <Info k="stats.weekday" /></h3>
           <BarChart data={wd} series={[{ key: 'n', label: 'Botaduras', color: 'var(--series-1)' }]} height={150} />
         </div>
         <div className="card">
-          <h3>Clientes que más usan su embarcación</h3>
+          <h3>Clientes que más usan su embarcación <Info k="stats.top" /></h3>
           <HBars rows={s.top_users.map((u) => ({ label: u.name, value: u.n }))} format={(v) => `${v} botaduras`} />
         </div>
         <div className="card">
-          <h3>Incidencias</h3>
+          <h3>Incidencias <Info k="stats.incidents" /></h3>
           {s.incidents_by_type.length ? <HBars rows={s.incidents_by_type.map((i) => ({ label: INCIDENT_TYPES[i.type] || i.type, value: i.n }))} /> : <p className="muted">Sin incidencias.</p>}
           <h3 style={{ marginTop: 18 }}>Cobros por forma de pago</h3>
           <HBars rows={s.payment_methods.map((p) => ({ label: PAYMENT_METHODS[p.method] || p.method, value: p.total }))} format={eur} />

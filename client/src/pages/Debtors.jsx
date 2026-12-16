@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, eur, fdate } from '../api.js';
-import { useData, ErrorBox, Loading, Empty, Stat } from '../ui.jsx';
+import { useData, ErrorBox, Loading, Empty, Stat, Info } from '../ui.jsx';
 
 export default function Debtors() {
   const nav = useNavigate();
@@ -19,14 +19,15 @@ export default function Debtors() {
         <a className="btn desktop-only" href="/api/export/morosos.csv">Exportar CSV</a>
       </div>
       <div className="stats">
-        <Stat label="Deuda vencida" value={eur(total)} tone="bad" />
-        <Stat label="Clientes con deuda" value={(data || []).length} />
-        <Stat label={`Más de ${limit} días (incumplimiento grave)`} value={serious.length} sub={eur(serious.reduce((s, d) => s + d.debt, 0))} tone={serious.length ? 'bad' : ''} />
+        <Stat info="morosos.total" label="Deuda vencida" value={eur(total)} tone="bad" />
+        <Stat info="morosos.count" label="Clientes con deuda" value={(data || []).length} />
+        <Stat info="morosos.serious" label={`Más de ${limit} días (incumplimiento grave)`} value={serious.length} sub={eur(serious.reduce((s, d) => s + d.debt, 0))} tone={serious.length ? 'bad' : ''} />
       </div>
       <div className="toolbar">
         <span className="muted">Vencido hace más de</span>
         <div className="seg">
           {[0, 15, 30, 60, 90].map((g) => <button key={g} className={grace === g ? 'on' : ''} onClick={() => setGrace(g)}>{g} días</button>)}
+          <Info k="morosos.grace" />
         </div>
       </div>
       <ErrorBox error={error} />
