@@ -1,5 +1,5 @@
-import { useEffect, useState, createContext, useContext } from 'react';
-import { Routes, Route, NavLink, useNavigate, Navigate } from 'react-router-dom';
+import { useEffect, useState, createContext, useContext, lazy, Suspense } from 'react';
+import { Routes, Route, NavLink, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { api } from './api.js';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
@@ -16,6 +16,12 @@ import Settings from './pages/Settings.jsx';
 import Authorized from './pages/Authorized.jsx';
 import Documents from './pages/Documents.jsx';
 import Sea from './pages/Sea.jsx';
+
+// Fondo de mar animado, uno solo para toda la app (no se recarga al cambiar de página)
+const SeaBackground = lazy(() => import('./SeaBackground.jsx'));
+function SeaLayer({ variant }) {
+  return <><Suspense fallback={null}><SeaBackground /></Suspense><div className={`sea-scrim ${variant}`} aria-hidden="true" /></>;
+}
 
 const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
@@ -40,6 +46,7 @@ export default function App() {
   const [user, setUser] = useState(undefined);
   const [menu, setMenu] = useState(false);
   const nav = useNavigate();
+  const loc = useLocation();
 
   useEffect(() => {
     api.get('/auth/me').then(setUser).catch(() => setUser(null));
@@ -48,13 +55,15 @@ export default function App() {
     return () => window.removeEventListener('auth:logout', out);
   }, []);
 
-  if (user === undefined) return <div className="empty">Cargando…</div>;
-  if (!user) return <Login onLogin={setUser} />;
+  // El fondo va siempre en la misma posición del árbol: no se recrea al entrar ni al cambiar de página
+  const variant = !user || loc.pathname === '/' ? 'dark' : 'light';
+  if (user === undefined) return <><SeaLayer variant={variant} /><div className="empty">Cargando…</div></>;
+  if (!user) return <><SeaLayer variant={variant} /><Login onLogin={setUser} /></>;
 
   const logout = async () => { await api.post('/auth/logout'); setUser(null); nav('/'); };
 
   return (
-    <AuthCtx.Provider value={user}>
+    <><SeaLayer variant={variant} /><AuthCtx.Provider value={user}>
       <div className="layout">
         <aside className={`sidebar ${menu ? 'open' : ''}`} onClick={() => setMenu(false)}>
           <div className="brand"><img src="/icon.svg" alt="" /> Marina seca</div>
@@ -103,6 +112,6 @@ export default function App() {
           <button onClick={() => setMenu(true)}><span className="ni">☰</span>Más</button>
         </nav>
       </div>
-    </AuthCtx.Provider>
+    </AuthCtx.Provider></>
   );
 }

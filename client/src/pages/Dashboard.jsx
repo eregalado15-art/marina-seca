@@ -1,6 +1,4 @@
-import { lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
-const SeaBackground = lazy(() => import('../SeaBackground.jsx'));
 import { api, eur, fdate, ftime } from '../api.js';
 import { useData, usePolling, Stat, Loading, ErrorBox } from '../ui.jsx';
 import { WeatherStrip } from '../weather.jsx';
@@ -10,15 +8,13 @@ export default function Dashboard() {
   const nav = useNavigate();
   const { data: d, error, reload } = useData(() => api.get('/dashboard'));
   usePolling(reload);
-  const sea = <Suspense fallback={null}><SeaBackground /></Suspense>;
-  if (error) return <>{sea}<ErrorBox error={error} /></>;
-  if (!d) return <>{sea}<Loading /></>;
+  if (error) return <ErrorBox error={error} />;
+  if (!d) return <Loading />;
   const lt = Object.fromEntries(d.launches_today.map((x) => [x.status, x.n]));
   const free = d.spaces.total - d.spaces.used - d.spaces.blocked;
   const occ = d.spaces.total ? Math.round((d.spaces.used / d.spaces.total) * 100) : 0;
   return (
     <>
-      {sea}
       <div className="page-head"><h1>Inicio · temporada {d.season}</h1></div>
       <WeatherStrip date={todayISO()} />
       <h3>Hoy</h3>

@@ -279,15 +279,22 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .loc-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .loc-favs { display: flex; gap: 6px; flex-wrap: wrap; }
 
-/* ---------- fondo de agua de mar (Inicio) ---------- */
-.sea-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; display: block; pointer-events: none;
-  background: linear-gradient(180deg, #9cc7e4 0%, #4f8fbd 38%, #0d4a72 42%, #03263f 100%); }
-body.on-sea main { position: relative; z-index: 1; }
+/* ---------- fondo de agua de mar (toda la app) ---------- */
+.sea-bg { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -2; display: block; pointer-events: none;
+  background: linear-gradient(180deg, #3f7fc0 0%, #7fb0dc 45%, #0d4a72 46%, #03263f 100%); }
+.sea-scrim { position: fixed; inset: 0; z-index: -1; pointer-events: none; transition: background .4s; }
+/* Inicio y acceso: agua bien visible, solo oscurecida arriba para los títulos */
+.sea-scrim.dark { background: linear-gradient(180deg, rgba(3, 30, 52, .55) 0%, rgba(3, 30, 52, .15) 30%, rgba(3, 30, 52, .25) 100%); }
+/* Resto de páginas: velo claro para que tablas, textos y formularios se lean como siempre */
+.sea-scrim.light { background: linear-gradient(180deg, rgba(240, 245, 250, .80) 0%, rgba(240, 245, 250, .62) 100%); }
+body.on-sea { background: transparent; }
+body.on-sea .login { background: transparent; }
+body.on-sea .login-card { box-shadow: 0 12px 40px rgba(0, 20, 40, .35); }
 body.on-sea .sidebar { z-index: 2; }
-.sea-scrim { position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(3, 30, 52, .55) 0%, rgba(3, 30, 52, .15) 30%, rgba(3, 30, 52, .25) 100%); }
-body.on-sea main > h3, body.on-sea main > .page-head h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
-body.on-sea .stat, body.on-sea .card { box-shadow: 0 6px 20px rgba(0, 20, 40, .25); border-color: transparent; }
-body.on-sea .wx-strip { background: var(--surface); box-shadow: 0 6px 20px rgba(0, 20, 40, .25); border-color: transparent; }
+body.on-sea .stat, body.on-sea .card, body.on-sea .table-wrap, body.on-sea .qitem, body.on-sea .item { box-shadow: 0 4px 16px rgba(0, 20, 40, .12); }
+/* Títulos sobre el agua en Inicio */
+body.on-sea:has(.sea-scrim.dark) main > h3, body.on-sea:has(.sea-scrim.dark) main > .page-head h1 { color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+body.on-sea:has(.sea-scrim.dark) .stat, body.on-sea:has(.sea-scrim.dark) .card, body.on-sea:has(.sea-scrim.dark) .wx-strip { box-shadow: 0 6px 20px rgba(0, 20, 40, .25); border-color: transparent; }
+body.on-sea .wx-strip { background: var(--surface); }
 body.on-sea .wx-strip.good { background: var(--good-soft); } body.on-sea .wx-strip.warn { background: var(--warn-soft); } body.on-sea .wx-strip.bad { background: var(--bad-soft); }
-body.on-sea main > .empty { color: #fff; }
+body.on-sea > #root > .empty { color: #fff; }

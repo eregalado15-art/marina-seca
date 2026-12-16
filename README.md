@@ -1,12 +1,12 @@
 # Marina seca · gestión
 
-Web app para gestionar una marina seca de motos acuáticas. Sustituye al Excel de la marina: clientes, embarcaciones, plazas, contratos en PDF, cobros, morosos, incidencias, cola de botaduras y estadísticas. Funciona en el móvil y la pueden usar varias personas a la vez.
+Web app para gestionar una marina seca de motos acuáticas. Sustituye al Excel de la marina: clientes, embarcaciones, plazas, contratos en PDF, cobros, morosos, incidencias, cola de botaduras y estadísticas. Funciona en el móvil y la pueden usar varias personas a la vez. Toda la app, incluido el acceso, tiene de fondo agua de mar animada con reflejos del sol (WebGL con three.js, un único lienzo compartido; menos resolución en móvil y fotograma fijo si el sistema pide reducir movimiento).
 
 ## Funcionalidades
 
 | Módulo | Qué hace |
 |---|---|
-| **Inicio** | Fondo de agua de mar animado con reflejos del sol (WebGL con three.js; ligero en móvil y fijo si el sistema pide reducir movimiento). Resumen del día: botaduras en cola, motos en el agua, plazas libres, deuda vencida, contratos sin firmar y actividad del equipo. |
+| **Inicio** | Resumen del día: botaduras en cola, motos en el agua, plazas libres, deuda vencida, contratos sin firmar y actividad del equipo. |
 | **Botaduras** | Cola de solicitudes de uso de la embarcación por día, **ordenada por hora de petición**. Estados: pendiente, confirmada, en el agua, retirada, no presentado (con penalización opcional de 50 €) y anulada. Avisa si el cliente tiene deuda vencida (según contrato, no puede pedir botadura). |
 | **Solicitud de botadura sin login** | En la pantalla de acceso, pestaña «Solicitar botadura» (enlace directo `/solicitar-botadura`; el antiguo `/solicitar-botada` sigue funcionando, botón «Enlace para clientes» en Botaduras). El cliente pone nombre, día, hora y teléfono (matrícula/plaza y comentarios opcionales). La solicitud queda **por validar**: en Botaduras el personal la asigna a su cliente (la app sugiere coincidencias por teléfono, matrícula, plaza o nombre) y entra en la cola conservando la hora en que se pidió, o la rechaza. Anti-spam: campo trampa, tiempo mínimo de relleno, 5 envíos por IP y hora, y máximo 60 días vista. |
 | **Clientes** | Búsqueda por nombre, DNI, teléfono, email, matrícula, HIN o plaza. **Alta rápida**: cliente, embarcación, plaza y contrato en un solo formulario. Ficha con embarcaciones, autorizados, contratos, cargos, incidencias y botaduras. |

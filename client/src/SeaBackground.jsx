@@ -93,5 +93,5 @@ export default function SeaBackground() {
       document.body.classList.remove('on-sea');
     };
   }, []);
-  return <><canvas ref={ref} className="sea-bg" aria-hidden="true" /><div className="sea-scrim" aria-hidden="true" /></>;
+  return <canvas ref={ref} className="sea-bg" aria-hidden="true" />;
 }
