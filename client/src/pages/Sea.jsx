@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
 import { fetchWeather, searchPlaces, placeName } from '../wxclient.js';
 import { ErrorBox, Loading, BarChart, Info } from '../ui.jsx';
-import { WX_STATUS, WxBadge, wxIcon, wxText, dirName, Arrow, beaufort } from '../weather.jsx';
+import { WX_STATUS, WxBadge, wxIcon, wxText, wxReasons, dirName, Arrow, beaufort } from '../weather.jsx';
+import { t, locale } from '../i18n.js';
 
-const DAY = (d) => new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+const DAY = (d) => new Date(d + 'T12:00:00').toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
 
 const FAV_KEY = 'mar_zonas_favoritas';
 const loadFavs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; } };
@@ -27,7 +28,7 @@ export default function Sea() {
     } catch (e) { setErr(e.message); }
   }, []);
 
-  const marina = useCallback(() => show({ source: 'marina', name: 'Marina' }), [show]);
+  const marina = useCallback(() => show({ source: 'marina', name: t("Marina") }), [show]);
   // Primero, siempre, la ubicación del dispositivo
   const locate = useCallback(() => {
     if (!navigator.geolocation) { setGpsDenied(true); marina(); return; }
@@ -41,7 +42,7 @@ export default function Sea() {
   useEffect(() => { locate(); }, [locate]);
 
   const bar = <LocationBar place={place} locating={locating} gpsDenied={gpsDenied} onGps={locate} onMarina={marina} onPick={(p) => show({ ...p, source: 'search' })} />;
-  if (err) return <>{bar}<ErrorBox error={err} /><button className="btn" onClick={() => show(place || { source: 'marina', name: 'Marina' })}>Reintentar</button></>;
+  if (err) return <>{bar}<ErrorBox error={err} /><button className="btn" onClick={() => show(place || { source: 'marina', name: t("Marina") })}>{t("Reintentar")}</button></>;
   if (!wx) return <>{bar}<Loading /></>;
 
   const c = wx.current;
@@ -57,31 +58,31 @@ export default function Sea() {
         <div className="wx-hero-icon">{wxIcon(c.code)}</div>
         <div style={{ flex: 1 }}>
           <div className="wx-hero-status">{st.icon} {st.label} <Info k="mar.now" /></div>
-          <div className="muted">{wxText(c.code)} · {Math.round(c.temp)} °C{c.reasons.length ? ` · ${c.reasons.join(', ')}` : ''}</div>
+          <div className="muted">{wxText(c.code)} · {Math.round(c.temp)} °C{c.reasons.length ? ` · ${wxReasons(c.reasons)}` : ''}</div>
         </div>
       </div>
 
       <div className="stats">
-        <div className="stat"><span className="stat-label">Viento <Info k="mar.windNow" /></span><strong>{Math.round(c.wind)} kn <Arrow deg={c.wind_dir} /></strong><span className="stat-sub">{dirName(c.wind_dir)} · fuerza {beaufort(c.wind)} Beaufort</span></div>
-        <div className="stat"><span className="stat-label">Rachas <Info k="mar.gustNow" /></span><strong>{Math.round(c.gust)} kn</strong><span className="stat-sub">{Math.round(c.gust * 1.852)} km/h</span></div>
-        <div className="stat"><span className="stat-label">Olas <Info k="mar.waveNow" /></span><strong>{c.wave != null ? `${c.wave.toFixed(1)} m` : '—'} {c.wave != null && <Arrow deg={c.wave_dir} />}</strong><span className="stat-sub">{c.wave_period ? `periodo ${c.wave_period.toFixed(0)} s · de ${dirName(c.wave_dir)}` : wx.has_marine ? '' : 'Sin datos marinos en este punto'}</span></div>
-        <div className="stat"><span className="stat-label">Temperatura del agua <Info k="mar.sst" /></span><strong>{c.sst != null ? `${c.sst.toFixed(1)} °C` : '—'}</strong><span className="stat-sub">Aire {Math.round(c.temp)} °C</span></div>
+        <div className="stat"><span className="stat-label">{t("Viento")} <Info k="mar.windNow" /></span><strong>{Math.round(c.wind)} kn <Arrow deg={c.wind_dir} /></strong><span className="stat-sub">{dirName(c.wind_dir)} {t("· fuerza")} {beaufort(c.wind)} {t("Beaufort")}</span></div>
+        <div className="stat"><span className="stat-label">{t("Rachas")} <Info k="mar.gustNow" /></span><strong>{Math.round(c.gust)} kn</strong><span className="stat-sub">{Math.round(c.gust * 1.852)} km/h</span></div>
+        <div className="stat"><span className="stat-label">{t("Olas")} <Info k="mar.waveNow" /></span><strong>{c.wave != null ? `${c.wave.toFixed(1)} m` : '—'} {c.wave != null && <Arrow deg={c.wave_dir} />}</strong><span className="stat-sub">{c.wave_period ? t("periodo {0} s · de {1}", c.wave_period.toFixed(0), dirName(c.wave_dir)) : wx.has_marine ? '' : t("Sin datos marinos en este punto")}</span></div>
+        <div className="stat"><span className="stat-label">{t("Temperatura del agua")} <Info k="mar.sst" /></span><strong>{c.sst != null ? `${c.sst.toFixed(1)} °C` : '—'}</strong><span className="stat-sub">{t("Aire")} {Math.round(c.temp)} °C</span></div>
       </div>
 
       <div className="grid-2">
-        <div className="card"><h3>Viento y rachas, próximas 24 h (nudos) <Info k="mar.wind" /></h3>
-          <BarChart data={chartData} series={[{ key: 'wind', label: 'Viento', color: 'var(--series-1)' }, { key: 'gust', label: 'Rachas', color: 'var(--series-2)' }]} format={(v) => `${v} kn`} height={170} />
+        <div className="card"><h3>{t("Viento y rachas, próximas 24 h (nudos)")} <Info k="mar.wind" /></h3>
+          <BarChart data={chartData} series={[{ key: 'wind', label: t("Viento"), color: 'var(--series-1)' }, { key: 'gust', label: t("Rachas"), color: 'var(--series-2)' }]} format={(v) => `${v} kn`} height={170} />
         </div>
-        <div className="card"><h3>Altura de ola, próximas 24 h (metros) <Info k="mar.waves" /></h3>
-          {wx.has_marine ? <BarChart data={chartData} series={[{ key: 'wave', label: 'Ola', color: 'var(--series-3)' }]} format={(v) => `${v} m`} height={170} /> : <p className="muted">La previsión marina no está disponible para esta ubicación (posiblemente es tierra adentro).</p>}
+        <div className="card"><h3>{t("Altura de ola, próximas 24 h (metros)")} <Info k="mar.waves" /></h3>
+          {wx.has_marine ? <BarChart data={chartData} series={[{ key: 'wave', label: t("Ola"), color: 'var(--series-3)' }]} format={(v) => `${v} m`} height={170} /> : <p className="muted">{t("La previsión marina no está disponible para esta ubicación (posiblemente es tierra adentro).")}</p>}
         </div>
       </div>
 
       <div className="card">
-        <h3>Hora a hora <Info k="mar.hourly" /></h3>
+        <h3>{t("Hora a hora")} <Info k="mar.hourly" /></h3>
         <div className="table-wrap" style={{ border: 0 }}>
           <table>
-            <thead><tr><th>Hora</th><th /><th className="num">Viento</th><th className="num">Rachas</th><th className="num">Olas</th><th className="num desktop-only">Lluvia</th><th>Estado</th></tr></thead>
+            <thead><tr><th>{t("Hora")}</th><th /><th className="num">{t("Viento")}</th><th className="num">{t("Rachas")}</th><th className="num">{t("Olas")}</th><th className="num desktop-only">{t("Lluvia")}</th><th>{t("Estado")}</th></tr></thead>
             <tbody>
               {next.map((h) => (
                 <tr key={h.time}>
@@ -100,16 +101,16 @@ export default function Sea() {
       </div>
 
       <div className="card">
-        <h3>Próximos 7 días (de 10 a 19 h) <Info k="mar.week" /></h3>
+        <h3>{t("Próximos 7 días (de 10 a 19 h)")} <Info k="mar.week" /></h3>
         <div className="list">
           {wx.daily.map((d) => (
             <div key={d.date} className="wx-day">
               <span className="wx-day-date">{DAY(d.date)}</span>
               <span className="wx-big">{wxIcon(d.code)}</span>
               <span className="main">
-                <b>{Math.round(d.tmin)}–{Math.round(d.tmax)} °C · viento máx. {Math.round(d.wind)} kn {dirName(d.wind_dir)}</b>
-                <small>Rachas {Math.round(d.gust)} kn{d.wave != null && ` · olas hasta ${d.wave.toFixed(1)} m`}{d.sunset && ` · puesta de sol ${d.sunset.slice(11, 16)}`}</small>
-                {d.reasons.length > 0 && <small>{d.reasons.join(', ')}</small>}
+                <b>{Math.round(d.tmin)}–{Math.round(d.tmax)} {t("°C · viento máx.")} {Math.round(d.wind)} kn {dirName(d.wind_dir)}</b>
+                <small>{t("Rachas")} {Math.round(d.gust)} kn{d.wave != null && t(" · olas hasta {0} m", d.wave.toFixed(1))}{d.sunset && t(" · puesta de sol {0}", d.sunset.slice(11, 16))}</small>
+                {d.reasons.length > 0 && <small>{wxReasons(d.reasons)}</small>}
               </span>
               <WxBadge status={d.status} short />
             </div>
@@ -117,8 +118,7 @@ export default function Sea() {
         </div>
       </div>
       <p className="muted" style={{ fontSize: '.8rem' }}>
-        Umbrales: precaución con viento ≥ {wx.thresholds.wind_caution} kn u olas ≥ {wx.thresholds.wave_caution} m; no recomendable con viento ≥ {wx.thresholds.wind_nogo} kn, rachas ≥ {wx.thresholds.gust_nogo} kn, olas ≥ {wx.thresholds.wave_nogo} m o tormenta. Configurables en Ajustes.
-        Previsión orientativa: consulta siempre los avisos oficiales de AEMET y de Capitanía. Datos: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a> (CC BY 4.0).
+        {t("Umbrales: precaución con viento ≥")} {wx.thresholds.wind_caution} {t("kn u olas ≥")} {wx.thresholds.wave_caution} {t("m; no recomendable con viento ≥")} {wx.thresholds.wind_nogo} {t("kn, rachas ≥")} {wx.thresholds.gust_nogo} {t("kn, olas ≥")} {wx.thresholds.wave_nogo} {t("m o tormenta. Configurables en Ajustes. Previsión orientativa: consulta siempre los avisos oficiales de AEMET y de Capitanía. Datos:")} <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo.com</a> {t("(CC BY 4.0).")}
       </p>
     </>
   );
@@ -131,35 +131,35 @@ function LocationBar({ place, locating, gpsDenied, onGps, onMarina, onPick }) {
   const [favs, setFavs] = useState(loadFavs);
   useEffect(() => {
     if (q.trim().length < 2) { setResults([]); return; }
-    const t = setTimeout(() => searchPlaces(q).then(setResults).catch(() => setResults([])), 300);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => searchPlaces(q).then(setResults).catch(() => setResults([])), 300);
+    return () => clearTimeout(timer);
   }, [q]);
   const saveFavs = (f) => { setFavs(f); localStorage.setItem(FAV_KEY, JSON.stringify(f)); };
   const isFav = place?.lat != null && favs.some((f) => Math.abs(f.lat - place.lat) < 0.01 && Math.abs(f.lon - place.lon) < 0.01);
-  const label = locating ? 'Buscando tu ubicación…'
-    : !place ? '' : place.source === 'gps' ? `Tu zona${place.name ? ': ' + place.name : ''}`
-    : place.source === 'marina' ? 'Marina' : place.name;
+  const label = locating ? t("Buscando tu ubicación…")
+    : !place ? '' : place.source === 'gps' ? t("Tu zona{0}", place.name ? ': ' + place.name : '')
+    : place.source === 'marina' ? t("Marina") : place.name;
   return (
     <>
       <div className="page-head">
-        <h1>Estado del mar</h1>
+        <h1>{t("Estado del mar")}</h1>
       </div>
       <div className="loc-bar card">
         <div className="loc-now"><Info k="mar.location" />
           <span className="loc-icon">{place?.source === 'gps' ? '📍' : place?.source === 'marina' ? '⚓' : '🧭'}</span>
           <span>
             <b>{label}</b>
-            <small className="muted">{place?.region || ''}{place?.lat != null ? ` (${Number(place.lat).toFixed(2)}, ${Number(place.lon).toFixed(2)})` : ''}{gpsDenied && place?.source === 'marina' ? ' · el GPS no está permitido en este navegador' : ''}</small>
+            <small className="muted">{place?.region || ''}{place?.lat != null ? ` (${Number(place.lat).toFixed(2)}, ${Number(place.lon).toFixed(2)})` : ''}{gpsDenied && place?.source === 'marina' ? t(" · el GPS no está permitido en este navegador") : ''}</small>
           </span>
           {place?.lat != null && place.source !== 'marina' && (
-            <button className="icon-btn" title={isFav ? 'Quitar de favoritas' : 'Guardar zona'} onClick={() => saveFavs(isFav ? favs.filter((f) => !(Math.abs(f.lat - place.lat) < 0.01 && Math.abs(f.lon - place.lon) < 0.01)) : [...favs, { name: place.name || `${Number(place.lat).toFixed(2)}, ${Number(place.lon).toFixed(2)}`, region: place.region, lat: place.lat, lon: place.lon }])}>{isFav ? '★' : '☆'}</button>
+            <button className="icon-btn" title={isFav ? t("Quitar de favoritas") : t("Guardar zona")} onClick={() => saveFavs(isFav ? favs.filter((f) => !(Math.abs(f.lat - place.lat) < 0.01 && Math.abs(f.lon - place.lon) < 0.01)) : [...favs, { name: place.name || `${Number(place.lat).toFixed(2)}, ${Number(place.lon).toFixed(2)}`, region: place.region, lat: place.lat, lon: place.lon }])}>{isFav ? '★' : '☆'}</button>
           )}
         </div>
         <div className="loc-actions">
-          {place?.source !== 'gps' && <button className="btn small primary" onClick={onGps}>📍 Volver a mi ubicación</button>}
-          {place?.source !== 'marina' && <button className="btn small" onClick={onMarina}>⚓ Marina</button>}
+          {place?.source !== 'gps' && <button className="btn small primary" onClick={onGps}>{t("📍 Volver a mi ubicación")}</button>}
+          {place?.source !== 'marina' && <button className="btn small" onClick={onMarina}>{t("⚓ Marina")}</button>}
           <div className="picker" style={{ flex: 1, minWidth: 200 }}>
-            <input type="search" placeholder="Ver otra zona: Sitges, Port Ginesta, Cala Montjoi…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input type="search" placeholder={t("Ver otra zona: Sitges, Port Ginesta, Cala Montjoi…")} value={q} onChange={(e) => setQ(e.target.value)} />
             {results.length > 0 && (
               <ul>
                 {results.map((r) => (

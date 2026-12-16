@@ -3,11 +3,11 @@ import PDFDocument from 'pdfkit';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { HELP_SECTIONS, HELP_TITLE, HELP_SUBTITLE } from '../../shared/help.js';
+import { helpFor } from '../../shared/help.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SHOT_DIRS = [path.resolve(here, '../../client/public/help'), path.resolve(here, '../../client/dist/help')];
-const shotPath = (f) => SHOT_DIRS.map((d) => path.join(d, f)).find((p) => fs.existsSync(p));
+const shotPath = (f, lang) => SHOT_DIRS.flatMap((d) => (lang === 'en' ? [path.join(d, 'en', f), path.join(d, f)] : [path.join(d, f)])).find((p) => fs.existsSync(p));
 
 const NAVY = '#0f2d52', ACCENT = '#e8590c', GREY = '#5b6b80';
 // Helvetica (WinAnsi) no tiene emojis ni algunos símbolos: se sustituyen o se quitan
@@ -15,7 +15,14 @@ const clean = (t) => String(t ?? '')
   .replace(/→/g, '>').replace(/ⓘ/g, '(i)').replace(/★/g, '*').replace(/⚠/g, '!').replace(/✓|✅/g, '')
   .replace(/[^\u0000-ɏ€–—‘’“”…•›‹·]/gu, '').replace(/\s{2,}/g, ' ').trim();
 
-export function helpPdf(res, { company = '', logo = null } = {}) {
+const L10N = {
+  es: { what: 'Qué es', means: 'Qué significa', use: 'Para qué sirve', index: 'Índice', page: 'Página', inApp: 'En la app', fict: 'Las capturas usan datos ficticios de demostración.', shotNote: 'Los números de la captura corresponden a los apartados de debajo.', locale: 'es-ES' },
+  en: { what: 'What it is', means: 'What it means', use: 'What it is for', index: 'Contents', page: 'Page', inApp: 'In the app', fict: 'Screenshots use fictitious demo data.', shotNote: 'The numbers on the screenshot match the items below.', locale: 'en-GB' },
+};
+
+export function helpPdf(res, { company = '', logo = null, lang = 'es' } = {}) {
+  const { sections: HELP_SECTIONS, title: HELP_TITLE, subtitle: HELP_SUBTITLE } = helpFor(lang);
+  const T = L10N[lang] || L10N.es;
   const doc = new PDFDocument({ size: 'A4', margins: { top: 56, bottom: 60, left: 56, right: 56 }, bufferPages: true, info: { Title: `${HELP_TITLE} · ${HELP_SUBTITLE}` } });
   doc.pipe(res);
   const L = 56, W = doc.page.width - 112, BOTTOM = doc.page.height - 60;
@@ -27,8 +34,8 @@ export function helpPdf(res, { company = '', logo = null } = {}) {
   doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(30).text(clean(HELP_TITLE), L, 260, { width: W });
   doc.moveDown(0.3).font('Helvetica').fontSize(16).fillColor('#9cc7f0').text(clean(HELP_SUBTITLE), { width: W });
   if (company) doc.moveDown(1.5).fontSize(13).fillColor('#ffffff').text(clean(company), { width: W });
-  doc.moveDown(0.3).fontSize(11).fillColor('#9cc7f0').text(new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }), { width: W });
-  doc.fontSize(9).fillColor('#9cc7f0').text('Las capturas usan datos ficticios de demostración.', L, doc.page.height - 100, { width: W });
+  doc.moveDown(0.3).fontSize(11).fillColor('#9cc7f0').text(new Date().toLocaleDateString(T.locale, { day: 'numeric', month: 'long', year: 'numeric' }), { width: W });
+  doc.fontSize(9).fillColor('#9cc7f0').text(T.fict, L, doc.page.height - 100, { width: W });
 
   // Índice (se rellena al final, cuando se conocen las páginas)
   doc.addPage();
@@ -42,12 +49,12 @@ export function helpPdf(res, { company = '', logo = null } = {}) {
     doc.rect(L, doc.y, W, 34).fill(NAVY);
     doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(16).text(`${si + 1}. ${clean(s.title)}`, L + 12, doc.y + 9, { width: W - 24 });
     doc.y += 14;
-    if (s.route && !s.route.includes(':')) doc.font('Helvetica').fontSize(9).fillColor(GREY).text(`En la app: ${s.route}`, L, doc.y, { width: W });
+    if (s.route && !s.route.includes(':')) doc.font('Helvetica').fontSize(9).fillColor(GREY).text(`${T.inApp}: ${s.route}`, L, doc.y, { width: W });
     doc.moveDown(0.6);
     for (const p of s.intro) { ensure(40); doc.font('Helvetica').fontSize(10.5).fillColor('black').text(clean(p), L, doc.y, { width: W, align: 'justify', lineGap: 2 }); doc.moveDown(0.5); }
 
     // Captura
-    const img = s.shot && shotPath(s.shot.file);
+    const img = s.shot && shotPath(s.shot.file, lang);
     if (img) {
       const maxH = s.shot.mobile ? 380 : 300;
       const iw = s.shot.mobile ? 190 : W;
@@ -59,7 +66,7 @@ export function helpPdf(res, { company = '', logo = null } = {}) {
       const { height: ih, width: iw0 } = doc.openImage(img);
       const scale = Math.min(iw / iw0, maxH / ih);
       doc.y = y + ih * scale + 4;
-      doc.font('Helvetica-Oblique').fontSize(8).fillColor(GREY).text('Los números de la captura corresponden a los apartados de debajo.', L, doc.y, { width: W, align: 'center' });
+      doc.font('Helvetica-Oblique').fontSize(8).fillColor(GREY).text(T.shotNote, L, doc.y, { width: W, align: 'center' });
       doc.moveDown(0.8);
     }
 
@@ -71,7 +78,7 @@ export function helpPdf(res, { company = '', logo = null } = {}) {
       doc.fillColor('#ffffff').font('Helvetica-Bold').fontSize(9).text(String(i + 1), L, y + 3, { width: 18, align: 'center' });
       doc.fillColor('black').font('Helvetica-Bold').fontSize(11).text(clean(it.title), L + 26, y + 1, { width: W - 26 });
       doc.moveDown(0.15);
-      for (const [lab, val] of [['Qué es', it.what], ['Qué significa', it.means], ['Para qué sirve', it.use]]) {
+      for (const [lab, val] of [[T.what, it.what], [T.means, it.means], [T.use, it.use]]) {
         if (!val) continue;
         ensure(24);
         doc.font('Helvetica-Bold').fontSize(9.5).fillColor(GREY).text(`${lab}: `, L + 26, doc.y, { continued: true, width: W - 26 })
@@ -102,7 +109,7 @@ export function helpPdf(res, { company = '', logo = null } = {}) {
   // Índice
   doc.switchToPage(indexPage);
   doc.y = 56;
-  doc.font('Helvetica-Bold').fontSize(20).fillColor(NAVY).text('Índice', L, doc.y);
+  doc.font('Helvetica-Bold').fontSize(20).fillColor(NAVY).text(T.index, L, doc.y);
   doc.moveDown(0.8);
   HELP_SECTIONS.forEach((s, si) => {
     const y = doc.y;
@@ -120,7 +127,7 @@ export function helpPdf(res, { company = '', logo = null } = {}) {
     doc.page.margins.bottom = 0;
     doc.font('Helvetica').fontSize(8).fillColor(GREY)
       .text(`${clean(HELP_TITLE)} · ${clean(company || HELP_SUBTITLE)}`, L, by, { width: W / 2, lineBreak: false })
-      .text(`Página ${i + 1}`, L + W / 2, by, { width: W / 2, align: 'right', lineBreak: false });
+      .text(`${T.page} ${i + 1}`, L + W / 2, by, { width: W / 2, align: 'right', lineBreak: false });
   }
   doc.end();
 }

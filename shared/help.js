@@ -327,3 +327,12 @@ export const HELP_SECTIONS = [
 export const HELP_TIPS = Object.fromEntries(
   HELP_SECTIONS.flatMap((s) => s.items.map((it, i) => [it.key, { ...it, n: i + 1, section: s.id, sectionTitle: s.title }]))
 );
+
+// ---- Idiomas: la versión inglesa vive en help.en.js con la misma estructura y claves ----
+import { HELP_SECTIONS_EN, HELP_TITLE_EN, HELP_SUBTITLE_EN } from './help.en.js';
+const tipsOf = (sections) => Object.fromEntries(sections.flatMap((s) => s.items.map((it, i) => [it.key, { ...it, n: i + 1, section: s.id, sectionTitle: s.title }])));
+const BY_LANG = {
+  es: { title: HELP_TITLE, subtitle: HELP_SUBTITLE, sections: HELP_SECTIONS, tips: HELP_TIPS },
+  en: { title: HELP_TITLE_EN, subtitle: HELP_SUBTITLE_EN, sections: HELP_SECTIONS_EN, tips: tipsOf(HELP_SECTIONS_EN) },
+};
+export const helpFor = (lang) => BY_LANG[lang] || BY_LANG.es;

@@ -1,0 +1,237 @@
+// Traducción al inglés. Clave = texto en español tal como está en el código (t('…')).
+// Si falta una clave, la app muestra el texto en español.
+export default {
+  // Menú y estructura
+  'Inicio': 'Home', 'Botaduras': 'Launches', 'Estado del mar': 'Sea conditions', 'Clientes': 'Customers', 'Autorizados': 'Authorised users',
+  'Documentación': 'Documents', 'Plazas': 'Spaces', 'Contratos': 'Contracts', 'Cobros': 'Payments', 'Morosos': 'Debtors', 'Incidencias': 'Incidents',
+  'Estadísticas': 'Statistics', 'Ajustes': 'Settings', 'Ayuda y formación': 'Help & training', 'Cargando…': 'Loading…', 'Administrador': 'Administrator',
+  'Personal': 'Staff', 'Salir': 'Log out', 'Menú': 'Menu', 'Más': 'More', 'Error {0}': 'Error {0}', 'Idioma': 'Language',
+
+  // Documentos y autorizaciones
+  'Vigente': 'Valid', 'Falta firma': 'Not signed', 'Caducada': 'Expired', 'Aún no vigente': 'Not yet valid', 'Revocada': 'Revoked',
+  'Documentación completa': 'Documents complete', 'Faltan {0} doc.': '{0} doc. missing', 'Docs por caducar': 'Docs expiring',
+  '✗ Falta:': '✗ Missing:', '⚠ Caducado:': '⚠ Expired:', '⏳ Caduca pronto:': '⏳ Expires soon:', 'Documentos': 'Documents',
+  '¿Borrar "{0}"?': 'Delete "{0}"?', '⬆ Subir': '⬆ Upload', 'Sin documentos.': 'No documents.', 'Caducó': 'Expired', 'Caduca': 'Expires',
+  'Sin caducidad': 'No expiry', 'subido': 'uploaded', 'Borrar': 'Delete', 'Documento subido': 'Document uploaded', 'Subir documento': 'Upload document',
+  'Cancelar': 'Cancel', 'Subiendo…': 'Uploading…', 'Guardar': 'Save', 'Tipo de documento': 'Document type', 'Archivo (PDF o foto, máx. 15 MB)': 'File (PDF or photo, max. 15 MB)',
+  '📷 Hacer foto': '📷 Take photo', '📎 Elegir archivo': '📎 Choose file', 'Fecha de caducidad': 'Expiry date', 'Para avisarte antes de que caduque': 'So we can warn you before it expires',
+  'Número (póliza, DNI…)': 'Number (policy, ID…)', 'Notas': 'Notes',
+  'Supera los {0} usuarios incluidos: se ha generado un cargo de {1} € por usuario adicional': 'Over the {0} included users: a charge of €{1} for an additional user has been created',
+  '¿Revocar esta autorización? Dejará de poder usar la embarcación.': 'Revoke this authorisation? This person will no longer be able to use the boat.',
+  'Autorización · {0}': 'Authorisation · {0}', 'Nueva autorización a tercero': 'New third-party authorisation', 'Revocar': 'Revoke', 'Reactivar': 'Reactivate',
+  'El contrato incluye': 'The contract includes',
+  'usuarios, contando al titular. A partir de ahí, cada autorizado genera el cargo de «Usuario adicional».': 'users, including the owner. Beyond that, each authorised user generates an "Additional user" charge.',
+  'Nombre y apellidos *': 'Full name *', 'DNI / NIE': 'ID / passport', 'Teléfono': 'Phone', 'Dirección': 'Address', 'Relación con el titular': 'Relationship to owner',
+  'Hijo/a, pareja, amigo/a…': 'Son/daughter, partner, friend…', 'Titulación náutica': 'Boating licence', 'PNB, PER, licencia de navegación…': 'PNB, PER, boating licence…',
+  'Embarcación': 'Boat', 'Todas las del titular': "All of the owner's boats", 'Válida desde': 'Valid from', 'Válida hasta': 'Valid until', 'Vacío = periodo indefinido': 'Empty = no end date',
+  'Autorización firmada por el titular entregada (se marca sola al subir el documento firmado)': 'Authorisation signed by the owner received (ticked automatically when the signed document is uploaded)',
+  'DNI, licencia y autorización firmada': 'ID, licence and signed authorisation',
+
+  // Formularios
+  'Sin invernar': 'Not wintered', 'Invernada': 'Wintered', 'No aplica': 'N/A', 'Nombre *': 'First name *', 'Apellidos': 'Last name', 'DNI / NIE / CIF': 'ID / passport / tax no.',
+  'Tipo': 'Type', 'Particular': 'Individual', 'Empresa': 'Company', 'Propia (de la marina)': "Own (the marina's)", 'Contacto emergencia 1': 'Emergency contact 1',
+  'Nombre y teléfono': 'Name and phone', 'Contacto emergencia 2': 'Emergency contact 2', 'Forma de pago': 'Payment method', 'Comunicaciones por email': 'Email communications',
+  'Grupo de WhatsApp': 'WhatsApp group', 'Marca': 'Make', 'Modelo': 'Model', 'Matrícula': 'Registration', 'HIN / bastidor': 'HIN / hull no.', 'Nº motor': 'Engine no.',
+  'Horas de navegación': 'Engine hours', 'Estado': 'Status', 'Valor aprox. de mercado (€)': 'Approx. market value (€)', 'Plaza': 'Space', 'Accesorios': 'Accessories',
+  'Funda, remolque…': 'Cover, trailer…', 'Daños observados': 'Damage noted', 'Observaciones': 'Remarks', 'Sin zona': 'No area', '— Sin plaza —': '— No space —',
+  '{0} ({1} libres)': '{0} ({1} free)', 'Plan de pupilaje': 'Storage plan', '— Elegir plan —': '— Choose plan —', 'Servicios adicionales': 'Additional services',
+  'Concepto': 'Item', 'Cant.': 'Qty', 'Precio': 'Price', 'Importe': 'Amount', 'Quitar': 'Remove', '+ Línea libre (otro periodo, descuento…)': '+ Free line (other period, discount…)',
+  'Alta rápida de cliente': 'Quick customer sign-up', 'Guardando…': 'Saving…', 'Dar de alta': 'Sign up', 'Cliente': 'Customer', 'Contrato': 'Contract',
+  'Crear el contrato de la temporada': "Create this season's contract", '(queda en borrador hasta que se firme)': '(stays as a draft until signed)', 'Contrato {0}': 'Contract {0}',
+  'Nuevo contrato': 'New contract', '— La primera del cliente —': "— The customer's first one —", '— El cliente no tiene embarcaciones —': '— The customer has no boats —',
+  'Temporada': 'Season', 'Borrador': 'Draft', 'Enviado al cliente': 'Sent to customer', 'Firmado': 'Signed', 'Finalizado': 'Finished', 'Cancelado': 'Cancelled', 'Fin': 'End',
+  'Observaciones de facturación': 'Billing notes', 'Ej.: descuento por 2ª unidad': 'E.g. discount for 2nd unit', 'Nuevo cargo / servicio extra': 'New charge / extra service',
+  'Servicio': 'Service', '— Concepto libre —': '— Free text item —', 'Servicios puntuales': 'One-off services', 'Servicios de temporada': 'Season services', 'Planes': 'Plans',
+  'Cantidad': 'Quantity', 'Importe total (€)': 'Total amount (€)', 'Fecha': 'Date', 'Vencimiento': 'Due date', 'Por defecto, 15 días': 'Default: 15 days',
+  'Cobrado en el momento': 'Paid on the spot', 'Cobrado con': 'Paid by', 'Registrar cobro': 'Record payment', 'Registrar': 'Record', '· pagado': '· paid', 'pendiente': 'outstanding',
+  'Importe cobrado (€)': 'Amount paid (€)', 'Referencia': 'Reference', 'Cobros anteriores': 'Previous payments', 'Editar incidencia': 'Edit incident', 'Nueva incidencia': 'New incident',
+  'Fecha y hora': 'Date and time', 'Cliente (opcional)': 'Customer (optional)', 'Título *': 'Title *', 'Ej.: golpe contra pantalán': 'E.g. hit the pontoon', 'Descripción': 'Description',
+  'Qué pasó, testigos, daños, fotos tomadas…': 'What happened, witnesses, damage, photos taken…', 'Coste estimado (€)': 'Estimated cost (€)', 'Abierta': 'Open', 'En curso': 'In progress',
+  'Cerrada': 'Closed', 'Notificado por escrito al cliente': 'Customer notified in writing',
+
+  // Autorizados
+  'Autorizaciones a terceros': 'Third-party authorisations',
+  'Personas a las que el titular autoriza a pedir la botadura y usar su embarcación. Para dar de alta una nueva, entra en la ficha del cliente → Autorizados.': "People the owner authorises to request a launch and use their boat. To add one, open the customer's file → Authorised users.",
+  'Todas': 'All', 'Vigentes': 'Valid', 'Falta DNI/licencia': 'Missing ID/licence', 'Caducadas': 'Expired', 'Revocadas': 'Revoked', 'Autorizado, DNI, titular o matrícula…': 'Authorised user, ID, owner or registration…',
+  'No hay autorizaciones con ese filtro.': 'No authorisations match this filter.', 'Usuario extra': 'Extra user', 'Autoriza:': 'Authorised by:', 'todas sus embarcaciones': 'all their boats',
+  'Desde': 'From', '(indefinida)': '(no end date)', 'botaduras': 'launches', 'Autorización guardada': 'Authorisation saved',
+
+  // Cobros
+  '¿Anular este cargo?': 'Cancel this charge?', 'Cargo anulado': 'Charge cancelled', 'Cargos y cobros': 'Charges & payments', 'Exportar CSV': 'Export CSV',
+  '+ Cargo / servicio extra': '+ Charge / extra service', 'Pendientes': 'Outstanding', 'Pagados': 'Paid', 'Anulados': 'Cancelled', 'Todos': 'All',
+  'Cliente, concepto o nº factura…': 'Customer, item or invoice no.…', 'cargos · total': 'charges · total', 'No hay cargos.': 'No charges.', '· vence': '· due', 'Cobrar': 'Take payment',
+  'Cliente · concepto': 'Customer · item', 'Pagado': 'Paid', 'Vence': 'Due', 'Facturado / enviado': 'Invoiced / sent', 'Fact.': 'Inv.', 'Env.': 'Sent', 'Anular': 'Cancel',
+  'Cargo añadido': 'Charge added', 'Cobro registrado': 'Payment recorded',
+
+  // Ficha de cliente
+  'Cargo del contrato generado': 'Contract charge created', '¿Dar de baja a este cliente? Se libera su plaza y se conserva el histórico.': 'Deactivate this customer? Their space is freed and their history is kept.',
+  'Baja': 'Inactive', '📞 Llamar': '📞 Call', 'Tiene': 'Owes',
+  'vencidos sin pagar. Según contrato, no puede solicitar botaduras hasta ponerse al corriente.': 'overdue. Under the contract, they cannot request launches until they are up to date.',
+  'infracciones leves esta temporada. A la tercera, el contrato permite la rescisión y expulsión (cláusula 7).': 'minor offences this season. At the third, the contract allows termination and expulsion (clause 7).',
+  'Pendiente de cobro': 'Outstanding', 'Embarcaciones': 'Boats', 'Botaduras (últimas 30)': 'Launches (last 30)', 'Datos y documentos': 'Details & documents',
+  'Autorizados ({0})': 'Authorised users ({0})', 'Cargos y pagos': 'Charges & payments', 'Datos personales': 'Personal details', 'Editar': 'Edit', 'Emergencia': 'Emergency',
+  'Comunicaciones': 'Communications', 'Dar de baja': 'Deactivate', 'Documentos del propietario (DNI, licencia…)': "Owner's documents (ID, licence…)", '+ Añadir embarcación': '+ Add boat',
+  'Sin embarcaciones.': 'No boats.', 'Retirada': 'Removed', 'Horas': 'Hours', 'Daños': 'Damage', 'Valor aprox.': 'Approx. value',
+  'Documentos de la embarcación (permiso, seguro…)': 'Boat documents (permit, insurance…)', '+ Autorizar a un tercero': '+ Authorise a third party',
+  'Solo el titular puede usar la embarcación.': 'Only the owner can use the boat.', 'Todas sus embarcaciones': 'All their boats', '· desde': '· from', '+ Nuevo contrato': '+ New contract',
+  'Sin contratos.': 'No contracts.', '· nº': '· no.', 'Facturar': 'Invoice', 'Sin cargos.': 'No charges.', 'Sin nº factura': 'No invoice no.', 'pagado': 'paid',
+  '+ Nueva incidencia': '+ New incident', 'Sin incidencias.': 'No incidents.', 'Sin botaduras registradas.': 'No launches recorded.', 'Pedida por': 'Requested by',
+  'Cliente actualizado': 'Customer updated', 'Embarcación guardada': 'Boat saved', 'Contrato guardado': 'Contract saved', 'Incidencia guardada': 'Incident saved',
+  'Editar cliente': 'Edit customer', '¿Retirar la embarcación y liberar la plaza?': 'Remove the boat and free the space?', 'Editar embarcación': 'Edit boat', 'Nueva embarcación': 'New boat', 'Retirar': 'Remove',
+
+  // Clientes
+  '+ Alta rápida': '+ Quick sign-up', 'Buscar por nombre, DNI, teléfono, email, matrícula, HIN o plaza…': 'Search by name, ID, phone, email, registration, HIN or space…',
+  'No hay clientes que coincidan.': 'No matching customers.', 'Embarcación · plaza': 'Boat · space', 'Pendiente': 'Pending', 'Vencido': 'Overdue', 'Sin embarcación': 'No boat',
+
+  // Contratos
+  'Cargo generado': 'Charge created', 'Contrato en blanco (PDF)': 'Blank contract (PDF)', 'Borrador ({0})': 'Draft ({0})', 'Enviados ({0})': 'Sent ({0})', 'Firmados ({0})': 'Signed ({0})',
+  'Firmados sin facturar': 'Signed, not invoiced', 'Buscar…': 'Search…', 'No hay contratos.': 'No contracts.', 'Nº': 'No.', 'Servicios': 'Services', 'Total': 'Total', 'Cobrado': 'Paid',
+  'Documentación incompleta': 'Documents incomplete', 'Mostrando': 'Showing', 'contratos ·': 'contracts ·',
+
+  // Inicio
+  'Inicio · temporada': 'Home · season', 'Hoy': 'Today', 'Botaduras pendientes hoy': 'Launches pending today', '{0} motos en el agua': '{0} jet skis in the water',
+  'Solicitudes web por validar': 'Web requests to review', 'Pedidas desde el formulario público': 'Sent from the public form', 'Plazas libres': 'Free spaces',
+  'Ocupación {0}% · {1} plazas': 'Occupancy {0}% · {1} spaces', 'Incidencias abiertas': 'Open incidents', 'Documentación pendiente': 'Documents pending',
+  'Falta o está caducada': 'Missing or expired', 'Autorizaciones sin firmar / caducadas': 'Authorisations unsigned / expired', 'Clientes activos': 'Active customers', 'Dinero': 'Money',
+  'Facturado {0}': 'Invoiced {0}', 'Cobrado {0}': 'Collected {0}', 'Deuda vencida': 'Overdue debt', 'Contratos sin firmar': 'Unsigned contracts', '{0} firmados sin facturar': '{0} signed, not invoiced',
+  'Todos los firmados facturados': 'All signed contracts invoiced', 'Actividad reciente del equipo': 'Recent team activity', 'Todavía no hay actividad.': 'No activity yet.', 'Sistema': 'System',
+
+  // Morosos
+  'Hola {0}, te recordamos que tienes un importe pendiente de {1} con la marina. Puedes regularizarlo por transferencia o en nuestras instalaciones. Gracias.': 'Hello {0}, this is a reminder that you have an outstanding balance of {1} with the marina. You can settle it by bank transfer or at our premises. Thank you.',
+  'Clientes con deuda': 'Customers in debt', 'Más de {0} días (incumplimiento grave)': 'Over {0} days (serious breach)', 'Vencido hace más de': 'Overdue by more than', 'días': 'days',
+  'Nadie debe nada. 🎉': 'Nobody owes anything. 🎉', 'cargos · vencido desde': 'charges · overdue since', 'días)': 'days)', 'Recordatorio de pago': 'Payment reminder',
+  'Según el contrato (cláusula 10), una deuda vencida de más de': 'Under the contract (clause 10), a debt overdue by more than',
+  'días, tras requerimiento fehaciente con otros 30 días de plazo, es incumplimiento grave. Mientras haya deuda vencida, el cliente no puede pedir botaduras.': 'days, after a formal demand with a further 30 days to pay, is a serious breach. While there is overdue debt, the customer cannot request launches.',
+
+  // Documentación
+  'Esta instalación guarda los archivos en un disco temporal: en la demo gratuita se borran al reiniciar. En producción hay que configurar un disco persistente (UPLOAD_DIR) o un almacenamiento S3/R2 (STORAGE=s3).': 'This installation stores files on a temporary disk: in the free demo they are deleted on restart. In production, configure a persistent disk (UPLOAD_DIR) or S3/R2 storage (STORAGE=s3).',
+  'Con documentación completa': 'Documents complete', 'Caduca en 30 días': 'Expires within 30 days', 'Con problemas': 'With issues', 'Caducan pronto': 'Expiring soon', 'Todo': 'All',
+  'Nada pendiente. 👌': 'Nothing pending. 👌', '· plaza': '· space', 'Embarcación de': 'Boat of', 'Autorizado por': 'Authorised by', 'Completa': 'Complete', 'Obligatorios:': 'Required:',
+  '. Cuando una embarcación tiene todo en regla, su contrato se marca como «documentación completa».': '. When a boat has everything in order, its contract is marked as "documents complete".',
+
+  // Ayuda
+  'Ayuda ·': 'Help ·', '⬇ Descargar PDF de formación': '⬇ Download training PDF',
+  'Explicación de cada pantalla de la aplicación. Los números de las capturas corresponden a los apartados numerados de debajo. El mismo texto aparece al pasar el ratón (o tocar) sobre cada icono': 'An explanation of every screen in the app. The numbers on the screenshots match the numbered items below. The same text appears when you hover over (or tap) each',
+  'de la app.': 'icon in the app.', 'En la app:': 'In the app:', 'Captura: {0}': 'Screenshot: {0}', '. Datos ficticios de demostración.': '. Fictitious demo data.',
+  'Qué es': 'What it is', 'Qué significa': 'What it means', 'Para qué sirve': 'What it is for', 'Ayuda: {0}': 'Help: {0}', 'Ver en la ayuda: {0} →': 'See in help: {0} →',
+
+  // Incidencias
+  'Incidencias y accidentes': 'Incidents & accidents', '+ Registrar': '+ Record', 'Abiertas': 'Open', 'Cerradas': 'Closed', 'Todos los tipos': 'All types', 'Sin cliente': 'No customer',
+
+  // Botaduras
+  'Solicitud validada y añadida a la cola': 'Request approved and added to the queue', 'Enlace copiado: ': 'Link copied: ', 'Copia este enlace para tus clientes:': 'Copy this link for your customers:',
+  '¿Aplicar la penalización por incomparecencia al cliente?\n\nAceptar = marcar y cobrar la penalización\nCancelar = marcar sin penalizar': 'Apply the no-show penalty to the customer?\n\nOK = mark and charge the penalty\nCancel = mark without penalty',
+  'Agenda de botaduras': 'Launch schedule', 'Formulario para que los clientes pidan botadura sin usuario': 'Form for customers to request a launch without an account',
+  '🔗 Enlace para clientes': '🔗 Customer link', '+ Nueva solicitud': '+ New request', 'Mañana': 'Tomorrow', 'Día anterior': 'Previous day', 'Día siguiente': 'Next day',
+  'Se atiende por estricto orden de petición. El número indica la posición en la cola según la hora en la que se pidió.': 'Requests are handled strictly in the order received. The number shows the position in the queue by the time the request was made.',
+  'En cola (': 'In queue (', 'No hay solicitudes pendientes para': 'No pending requests for', 'Confirmar aviso': 'Confirm notice', '⚓ Botar': '⚓ Launch', 'No se presentó': 'No-show',
+  'En el agua (': 'In the water (', 'Retirada del agua': 'Out of the water', 'Finalizadas / anuladas (': 'Finished / cancelled (', 'Reabrir': 'Reopen', 'Solicitud añadida a la cola': 'Request added to the queue',
+  '· plaza {0}': '· space {0}', 'Pedida': 'Requested', 'por': 'via', ' · quiere salir a las {0}': ' · wants to go out at {0}', ' · botadura {0}': ' · launched {0}', ' · retirada {0}': ' · removed {0}',
+  'Viene': 'Coming', '(autorizado': '(authorised', 'el titular': 'the owner', '⚠ Debe': '⚠ Owes', 'vencidos: según contrato no puede solicitar botadura': 'overdue: under the contract they cannot request a launch',
+  'Llamar': 'Call', 'Titular': 'Owner', 'Nueva solicitud de botadura': 'New launch request', 'Añadir a la cola': 'Add to queue', 'Este cliente tiene': 'This customer has',
+  'vencidos. Según el contrato, solo puede pedir botadura si está al corriente de pago.': 'overdue. Under the contract, they can only request a launch if they are up to date with payments.',
+  'Día': 'Day', 'Hora aproximada': 'Approximate time', 'Canal': 'Channel', 'Quién viene a navegar': 'Who is going out', 'El titular': 'The owner', 'Ej.: quiere la moto en el agua, repostar…': 'E.g. wants the jet ski in the water, refuel…',
+  '¿Rechazar la solicitud de {0}?\nMotivo (opcional, solo para el equipo):': 'Reject the request from {0}?\nReason (optional, team only):', '🌐 Solicitudes web por validar (': '🌐 Web requests to review (',
+  'Llegan desde el formulario de la pantalla de acceso. Comprueba quién es y asígnala a su cliente: entrará en la cola conservando la hora en que la pidió.': 'They come from the form on the login screen. Check who it is and assign it to their customer: it will join the queue keeping the time it was requested.',
+  'Quiere salir el': 'Wants to go out on', 'a las': 'at', 'No coincide con ningún cliente ni autorizado: compruébalo antes de aceptarla.': 'Does not match any customer or authorised user: check before accepting.',
+  'Coincide por {0}': 'Matches by {0}', '{0} (autorizado de {1})': '{0} (authorised by {1})', '· por': '· by', 'Elegir cliente…': 'Choose customer…', 'Rechazar': 'Reject',
+  'Validar solicitud de {0}': 'Review request from {0}', 'Cliente titular': 'Owner (customer)',
+  'teléfono': 'phone', 'teléfono del autorizado': "authorised user's phone", 'matrícula': 'registration', 'plaza': 'space', 'nombre': 'name', 'nombre del autorizado': "authorised user's name",
+
+  // Acceso y formulario público
+  '⚓ Solicitar botadura': '⚓ Request a launch', 'Acceso personal': 'Staff login', 'Accede con tu usuario': 'Log in with your account', 'Contraseña': 'Password', 'Entrando…': 'Logging in…', 'Entrar': 'Log in',
+  'La solicitud de botadura no implica confirmación por posibles motivos de volumen, clima, autorizaciones o motivos externos a la empresa.': 'A launch request does not imply confirmation, owing to possible volume, weather, authorisation or other reasons beyond the company’s control.',
+  'Solicitud recibida': 'Request received', 'Hemos apuntado tu petición de botadura para el': 'We have recorded your launch request for',
+  'Tu turno cuenta desde ahora. El personal de la marina la revisará y te confirmará por teléfono o WhatsApp al': 'Your place in the queue counts from now. The marina staff will review it and confirm by phone or WhatsApp at',
+  'Hacer otra solicitud': 'Make another request', '¿Eres cliente? Pide aquí que te preparemos la moto, sin necesidad de usuario. Se atiende por orden de petición.': 'Are you a customer? Ask us here to get your jet ski ready, no account needed. Requests are handled in order of arrival.',
+  'Nombre y apellidos': 'Full name', 'Hora': 'Time', 'Para confirmarte la botadura': 'So we can confirm your launch', 'Matrícula o plaza': 'Registration or space', '(opcional)': '(optional)',
+  'Ej.: 7ª-BA-1-23-24 o 115': 'E.g. 7ª-BA-1-23-24 or 115', 'Comentarios': 'Comments', 'Ej.: repostar, venimos 2 personas…': 'E.g. refuel, there will be 2 of us…', 'Enviando…': 'Sending…', 'Enviar solicitud': 'Send request',
+  'Solo el titular al corriente de pago, o una persona autorizada por él, puede pedir botadura. Usaremos estos datos únicamente para gestionar tu solicitud.': 'Only an owner who is up to date with payments, or a person they have authorised, may request a launch. We will use this data only to handle your request.',
+  ' a las ': ' at ',
+
+  // Estado del mar
+  'Marina': 'Marina', 'Reintentar': 'Retry', 'Viento': 'Wind', '· fuerza': '· force', 'Beaufort': 'Beaufort', 'Rachas': 'Gusts', 'Olas': 'Waves', 'periodo {0} s · de {1}': 'period {0} s · from {1}',
+  'Sin datos marinos en este punto': 'No marine data at this point', 'Temperatura del agua': 'Water temperature', 'Aire': 'Air', 'Viento y rachas, próximas 24 h (nudos)': 'Wind and gusts, next 24 h (knots)',
+  'Altura de ola, próximas 24 h (metros)': 'Wave height, next 24 h (metres)', 'Ola': 'Wave', 'La previsión marina no está disponible para esta ubicación (posiblemente es tierra adentro).': 'The marine forecast is not available for this location (it may be inland).',
+  'Hora a hora': 'Hour by hour', 'Lluvia': 'Rain', 'Próximos 7 días (de 10 a 19 h)': 'Next 7 days (10 am to 7 pm)', '°C · viento máx.': '°C · max wind', ' · olas hasta {0} m': ' · waves up to {0} m',
+  ' · puesta de sol {0}': ' · sunset {0}', 'Umbrales: precaución con viento ≥': 'Thresholds: caution with wind ≥', 'kn u olas ≥': 'kn or waves ≥', 'm; no recomendable con viento ≥': 'm; not advisable with wind ≥',
+  'kn, rachas ≥': 'kn, gusts ≥', 'kn, olas ≥': 'kn, waves ≥',
+  'm o tormenta. Configurables en Ajustes. Previsión orientativa: consulta siempre los avisos oficiales de AEMET y de Capitanía. Datos:': 'm or thunderstorm. Configurable in Settings. Indicative forecast: always check the official warnings from AEMET and the Harbour Master. Data:',
+  '(CC BY 4.0).': '(CC BY 4.0).', 'Buscando tu ubicación…': 'Finding your location…', 'Tu zona{0}': 'Your area{0}', ' · el GPS no está permitido en este navegador': ' · GPS is not allowed in this browser',
+  'Quitar de favoritas': 'Remove from favourites', 'Guardar zona': 'Save area', '📍 Volver a mi ubicación': '📍 Back to my location', '⚓ Marina': '⚓ Marina',
+  'Ver otra zona: Sitges, Port Ginesta, Cala Montjoi…': 'Another area: Sitges, Port Ginesta, Cala Montjoi…',
+  'Apto para salir': 'Good to go out', 'Apto': 'Good', 'Salir con precaución': 'Go out with caution', 'Precaución': 'Caution', 'No recomendable salir': 'Not advisable to go out', 'No recomendable': 'Not advisable',
+  'Despejado': 'Clear', 'Poco nuboso': 'Mostly clear', 'Nubes y claros': 'Partly cloudy', 'Cubierto': 'Overcast', 'Niebla': 'Fog', 'Niebla con escarcha': 'Freezing fog', 'Llovizna débil': 'Light drizzle',
+  'Llovizna': 'Drizzle', 'Llovizna intensa': 'Heavy drizzle', 'Lluvia débil': 'Light rain', 'Lluvia fuerte': 'Heavy rain', 'Lluvia helada': 'Freezing rain', 'Lluvia helada fuerte': 'Heavy freezing rain',
+  'Nieve débil': 'Light snow', 'Nieve': 'Snow', 'Nieve fuerte': 'Heavy snow', 'Chubascos': 'Showers', 'Chubascos fuertes': 'Heavy showers', 'Tormenta': 'Thunderstorm', 'Tormenta con granizo': 'Thunderstorm with hail',
+  'SSO': 'SSW', 'SO': 'SW', 'OSO': 'WSW', 'O': 'W', 'ONO': 'WNW', 'NO': 'NW', 'NNO': 'NNW', 'De {0}': 'From {0}', 'Ahora': 'Now', 'Previsión 10–19 h': 'Forecast 10 am–7 pm', ': viento': ': wind',
+  ', rachas {0}': ', gusts {0}', ' · olas {0} m': ' · waves {0} m', 'Ver mar ›': 'See sea ›',
+  'motivo:viento': 'wind', 'motivo:rachas': 'gusts', 'motivo:olas': 'waves', 'motivo:tormenta': 'thunderstorm', 'motivo:niebla': 'fog',
+  'Sin conexión con el servicio meteorológico. Revisa la conexión a internet.': 'No connection to the weather service. Check your internet connection.',
+  'El servicio meteorológico está recibiendo demasiadas consultas. Espera un minuto y vuelve a intentarlo.': 'The weather service is receiving too many requests. Wait a minute and try again.',
+  'El servicio meteorológico no responde (error {0}). Inténtalo más tarde.': 'The weather service is not responding (error {0}). Try again later.',
+
+  // Ajustes
+  'Tarifas y servicios': 'Rates & services', 'Texto del contrato': 'Contract text', 'Usuarios': 'Users', 'Mi cuenta': 'My account', 'Ajustes guardados': 'Settings saved',
+  'Datos del depositario (aparecen en el contrato)': 'Depositary details (shown on the contract)', 'Razón social': 'Company name', 'Dirección social': 'Registered address',
+  'Dirección de la marina seca': 'Dry marina address', 'Email de contacto': 'Contact email', 'Lugar de firma del contrato': 'Place of signature', 'Logo del contrato': 'Contract logo', 'Logo': 'Logo',
+  'Funcionamiento': 'Operation', 'Temporada actual': 'Current season', 'Usuarios autorizados incluidos': 'Authorised users included', 'Días de deuda para incumplimiento grave': 'Days of debt for a serious breach',
+  'Antelación mínima para botadura (horas)': 'Minimum notice for a launch (hours)', 'Latitud de la marina': 'Marina latitude', 'Se usa si el móvil no da su GPS': "Used if the phone doesn't give its GPS",
+  'Longitud de la marina': 'Marina longitude', 'Precaución con viento desde (nudos)': 'Caution with wind from (knots)', 'No recomendable con viento desde (nudos)': 'Not advisable with wind from (knots)',
+  'No recomendable con rachas desde (nudos)': 'Not advisable with gusts from (knots)', 'Precaución con olas desde (m)': 'Caution with waves from (m)', 'No recomendable con olas desde (m)': 'Not advisable with waves from (m)',
+  'Clave API comercial de Open-Meteo': 'Open-Meteo commercial API key', 'Necesaria para uso comercial. Vacío = API gratuita (solo uso no comercial)': 'Required for commercial use. Empty = free API (non-commercial use only)',
+  'Texto del contrato guardado': 'Contract text saved', 'Formato: una línea en blanco separa párrafos;': 'Format: a blank line separates paragraphs;', 'para cada cláusula;': 'for each clause;',
+  'para viñetas;': 'for bullets;', '. Variables:': '. Variables:', '(inserta los horarios) y': '(inserts the opening hours) and', '(tabla con los servicios puntuales de Tarifas).': '(table of one-off services from Rates).',
+  'Horarios': 'Opening hours', 'Cláusulas': 'Clauses', 'Ver contrato en blanco': 'View blank contract', 'Planes de pupilaje': 'Storage plans', 'Servicios puntuales y penalizaciones': 'One-off services and penalties',
+  '+ Nuevo producto o servicio': '+ New product or service', 'Inactivo': 'Inactive', 'IVA incl.': 'VAT incl.', '+ IVA': '+ VAT', 'Tarifa guardada': 'Rate saved', 'Editar tarifa': 'Edit rate', 'Nueva tarifa': 'New rate',
+  'Nombre': 'Name', 'Precio (€)': 'Price (€)', 'Unidad': 'Unit', 'IVA incluido': 'VAT included', 'Descripción (sale en el contrato)': 'Description (shown on the contract)', 'Activo': 'Active',
+  '+ Nuevo usuario': '+ New user', 'Desactivado': 'Disabled',
+  'El personal puede gestionar botaduras, clientes, contratos, cobros e incidencias. Solo los administradores cambian tarifas, plazas, ajustes y usuarios, y pueden anular o borrar.': 'Staff can manage launches, customers, contracts, payments and incidents. Only administrators change rates, spaces, settings and users, and can cancel or delete.',
+  'Usuario guardado': 'User saved', 'Editar usuario': 'Edit user', 'Nuevo usuario': 'New user', 'Rol': 'Role', 'Nueva contraseña (opcional)': 'New password (optional)', 'Mínimo 8 caracteres': 'At least 8 characters',
+  'Contraseña cambiada': 'Password changed', 'Cambiar contraseña': 'Change password', 'Contraseña actual': 'Current password', 'Nueva contraseña': 'New password', 'Cambiar': 'Change',
+
+  // Plazas
+  '+ Zona': '+ Area', '+ Añadir plazas': '+ Add spaces', 'Todas ({0})': 'All ({0})', 'Libres ({0})': 'Free ({0})', 'Ocupadas ({0})': 'Occupied ({0})', 'Propias/taller ({0})': 'Own/workshop ({0})',
+  'Bloqueadas ({0})': 'Blocked ({0})', 'Buscar plaza, cliente, matrícula…': 'Search space, customer, registration…', 'Libre': 'Free', 'Ocupada': 'Occupied', 'Propia / taller': 'Own / workshop',
+  'Bloqueada': 'Blocked', 'Contrato sin firmar': 'Unsigned contract', 'ocupadas': 'occupied', 'Zona guardada': 'Area saved', '{0} plazas creadas': '{0} spaces created', 'Editar zona': 'Edit area',
+  'Nueva zona': 'New area', 'Eliminar': 'Delete', 'Ej.: Marina seca descubierta, Indoor, Pantalán A…': 'E.g. Open dry marina, Indoor, Pontoon A…', 'Color': 'Colour', 'Orden': 'Order',
+  'Añadir plazas': 'Add spaces', 'Crear plazas': 'Create spaces', 'Zona': 'Area', 'Prefijo': 'Prefix', 'Opcional, ej.: A-, PL-': 'Optional, e.g. A-, PL-', 'Dígitos': 'Digits', 'Hasta': 'To',
+  'Se crearán': 'This will create', 'plazas:': 'spaces:', '. Las que ya existan se ignoran. Después puedes renombrar cada una.': '. Existing ones are skipped. You can rename each one afterwards.',
+  '¿Eliminar la plaza?': 'Delete the space?', 'Plaza {0}': 'Space {0}', 'Código / nombre': 'Code / name', 'Ej.: junto a grúa, grande…': 'E.g. next to the crane, large…', 'Disponible': 'Available',
+  'Propia (moto de la marina)': "Own (the marina's jet ski)", 'Taller': 'Workshop', 'Para asignar un cliente, ve a su ficha y elige esta plaza en su embarcación o contrato.': "To assign a customer, open their file and choose this space on their boat or contract.",
+
+  // Estadísticas
+  'Facturado': 'Invoiced', '{0}% de lo facturado': '{0}% of invoiced', 'Ocupación': 'Occupancy', '{0} de {1} plazas': '{0} of {1} spaces', 'Botaduras realizadas': 'Launches completed',
+  '{0} no presentados': '{0} no-shows', 'Facturación y cobros por mes': 'Invoicing and payments by month', 'Botaduras por mes': 'Launches by month', 'Ingresos por plan y servicio contratado': 'Revenue by plan and service',
+  'Servicios extra puntuales': 'One-off extra services', 'Sin servicios extra.': 'No extra services.', 'Ocupación por zona': 'Occupancy by area', 'Días con más botaduras': 'Busiest launch days',
+  'Clientes que más usan su embarcación': 'Customers who use their boat most', '{0} botaduras': '{0} launches', 'Cobros por forma de pago': 'Payments by method', 'Marcas en la marina': 'Makes in the marina',
+
+  // Componentes comunes
+  'Cerrar': 'Close', 'Pago parcial': 'Part paid', 'Anulado': 'Cancelled', 'Enviado': 'Sent', 'Confirmada': 'Confirmed', 'En el agua': 'In the water', 'Finalizada': 'Finished', 'Cancelada': 'Cancelled',
+  'No presentado': 'No-show', 'Propia': 'Own', 'Accidente': 'Accident', 'Daño': 'Damage', 'Infracción leve': 'Minor offence', 'Infracción grave': 'Serious offence', 'Avería': 'Breakdown', 'Otro': 'Other',
+  'Transferencia': 'Bank transfer', 'Tarjeta': 'Card', 'Domiciliación': 'Direct debit', 'Efectivo': 'Cash', 'Presencial': 'In person', 'Formulario web': 'Web form',
+  'Buscar por nombre, DNI, teléfono, matrícula o plaza…': 'Search by name, ID, phone, registration or space…',
+
+  ' por {0}': ' by {0}', 'hasta {0}': 'until {0}', '{0} morosos': '{0} debtors',
+  // Tipos de documento (vienen del servidor)
+  'Permiso de navegación': 'Navigation permit', 'Seguro de la embarcación': 'Boat insurance', 'Certificado de navegabilidad': 'Seaworthiness certificate',
+  'Fotos del estado / daños': 'Condition / damage photos', 'Otro documento de la embarcación': 'Other boat document', 'DNI / NIE del propietario': "Owner's ID / passport",
+  'Licencia / titulación de navegación del propietario': "Owner's boating licence", 'Contrato firmado': 'Signed contract', 'Domiciliación SEPA firmada': 'Signed SEPA direct debit mandate',
+  'Otro documento del cliente': 'Other customer document', 'DNI / NIE del autorizado': "Authorised user's ID / passport",
+  'Licencia / titulación de navegación del autorizado': "Authorised user's boating licence", 'Autorización firmada por el titular': 'Authorisation signed by the owner',
+  // Mensajes del servidor
+  'Ahora mismo no podemos recibir más solicitudes por la web. Llama a la marina, por favor.': 'We cannot take more web requests right now. Please call the marina.',
+  'Autorizado no encontrado': 'Authorised user not found', 'Cliente no encontrado': 'Customer not found', 'Cliente y fecha obligatorios': 'Customer and date are required',
+  'Cliente y nombre obligatorios': 'Customer and name are required', 'Cliente, concepto e importe obligatorios': 'Customer, item and amount are required', 'Contraseña actual incorrecta': 'Current password is incorrect',
+  'El archivo ya no está disponible en el almacenamiento': 'The file is no longer available in storage', 'El nombre es obligatorio': 'Name is required', 'Elige el cliente titular': 'Choose the owner (customer)',
+  'Elige el día': 'Choose the day', 'Elige la hora': 'Choose the time', 'Email o contraseña incorrectos': 'Incorrect email or password', 'Embarcación no encontrada': 'Boat not found',
+  'Esa persona no está autorizada por este cliente': 'That person is not authorised by this customer', 'Esta solicitud ya se ha tramitado': 'This request has already been handled',
+  'Este contrato ya tiene un cargo generado': 'This contract already has a charge', 'Falta el archivo': 'File missing', 'Falta el cliente': 'Customer missing',
+  'Has enviado demasiadas solicitudes. Vuelve a intentarlo más tarde o llama a la marina.': 'You have sent too many requests. Try again later or call the marina.',
+  'Importe no válido': 'Invalid amount', 'Indica tu nombre y apellidos': 'Enter your full name', 'Indica un teléfono de contacto válido para que podamos confirmarte la botadura': 'Enter a valid contact phone so we can confirm your launch',
+  'La nueva contraseña debe tener al menos 8 caracteres': 'The new password must be at least 8 characters', 'La plaza está ocupada': 'The space is occupied',
+  'La zona tiene plazas; muévelas o bórralas antes': 'The area has spaces; move or delete them first', 'No autenticado': 'Not logged in', 'No encontrado': 'Not found', 'No existe': 'Does not exist',
+  'Nombre, email y contraseña (mín. 8) obligatorios': 'Name, email and password (min. 8) are required', 'Rango no válido': 'Invalid range', 'Solicitud no encontrada': 'Request not found',
+  'Solo administradores': 'Administrators only', 'Solo se admiten PDF o imágenes (JPG, PNG, WEBP, HEIC)': 'Only PDFs or images (JPG, PNG, WEBP, HEIC) are accepted', 'Tipo de documento no válido': 'Invalid document type',
+  'Tipo y título obligatorios': 'Type and title are required', 'Coordenadas no válidas': 'Invalid coordinates',
+};

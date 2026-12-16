@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { HELP_TIPS } from '../../shared/help.js';
+import { helpFor } from '../../shared/help.js';
+import { t, lang } from './i18n.js';
+const TIPS = helpFor(lang).tips;
 
 export default function Info({ k, light }) {
-  const tip = HELP_TIPS[k];
+  const tip = TIPS[k];
   const ref = useRef(null);
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState(null);
@@ -35,7 +37,7 @@ export default function Info({ k, light }) {
   return (
     <>
       <span ref={ref} className={`info-i ${light ? 'light' : ''}`} role="button" tabIndex={0} data-help={k}
-        aria-label={`Ayuda: ${tip.title}`} aria-expanded={open}
+        aria-label={t('Ayuda: {0}', tip.title)} aria-expanded={open}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); open ? setOpen(false) : show(); }}
         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open ? setOpen(false) : show(); } }}
         onMouseEnter={() => { if (hoverable()) { clearTimeout(hoverT.current); show(); } }}
@@ -45,10 +47,10 @@ export default function Info({ k, light }) {
           onMouseEnter={() => clearTimeout(hoverT.current)} onMouseLeave={() => { if (hoverable()) setOpen(false); }}
           onClick={(e) => e.stopPropagation()}>
           <b>{tip.title}</b>
-          <p><span>Qué es</span>{tip.what}</p>
-          {tip.means && <p><span>Qué significa</span>{tip.means}</p>}
-          {tip.use && <p><span>Para qué sirve</span>{tip.use}</p>}
-          {!k.startsWith('acceso.') && <a href={`/ayuda#h-${k}`} onClick={(e) => { e.preventDefault(); setOpen(false); nav(`/ayuda#h-${k}`); }}>Ver en la ayuda: {tip.sectionTitle} →</a>}
+          <p><span>{t('Qué es')}</span>{tip.what}</p>
+          {tip.means && <p><span>{t('Qué significa')}</span>{tip.means}</p>}
+          {tip.use && <p><span>{t('Para qué sirve')}</span>{tip.use}</p>}
+          {!k.startsWith('acceso.') && <a href={`/ayuda#h-${k}`} onClick={(e) => { e.preventDefault(); setOpen(false); nav(`/ayuda#h-${k}`); }}>{t('Ver en la ayuda: {0} →', tip.sectionTitle)}</a>}
         </div>, document.body)}
     </>
   );

@@ -484,8 +484,9 @@ app.get('/api/contracts/:id/pdf', (req, res) => {
 app.get('/api/help.pdf', (req, res) => {
   const l = getSetting('logo');
   const logo = l ? Buffer.from(l.split(',')[1] || '', 'base64') : path.resolve('assets/logo-default.png');
-  res.type('application/pdf').setHeader('Content-Disposition', 'attachment; filename="manual-marina-seca.pdf"');
-  helpPdf(res, { company: getSetting('company_name'), logo });
+  const lang = req.query.lang === 'en' ? 'en' : 'es';
+  res.type('application/pdf').setHeader('Content-Disposition', `attachment; filename="${lang === 'en' ? 'dry-marina-manual' : 'manual-marina-seca'}.pdf"`);
+  helpPdf(res, { company: getSetting('company_name'), logo, lang });
 });
 app.get('/api/contract-template.pdf', (req, res) => {
   const settings = Object.fromEntries(SETTINGS_KEYS.map((key) => [key, getSetting(key)]));

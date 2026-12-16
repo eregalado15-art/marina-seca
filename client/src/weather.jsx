@@ -2,26 +2,30 @@
 import { useEffect, useState } from 'react';
 import { fetchWeather } from './wxclient.js';
 import Info from './info.jsx';
+import { t } from './i18n.js';
 
 export const WX_STATUS = {
-  apto: { label: 'Apto para salir', short: 'Apto', cls: 'good', icon: '🟢' },
-  precaucion: { label: 'Salir con precaución', short: 'Precaución', cls: 'warn', icon: '🟠' },
-  no_recomendable: { label: 'No recomendable salir', short: 'No recomendable', cls: 'bad', icon: '🔴' },
+  apto: { label: t("Apto para salir"), short: t("Apto"), cls: 'good', icon: '🟢' },
+  precaucion: { label: t("Salir con precaución"), short: t("Precaución"), cls: 'warn', icon: '🟠' },
+  no_recomendable: { label: t("No recomendable salir"), short: t("No recomendable"), cls: 'bad', icon: '🔴' },
 };
 
 const CODES = {
-  0: ['Despejado', '☀️'], 1: ['Poco nuboso', '🌤️'], 2: ['Nubes y claros', '⛅'], 3: ['Cubierto', '☁️'],
-  45: ['Niebla', '🌫️'], 48: ['Niebla con escarcha', '🌫️'], 51: ['Llovizna débil', '🌦️'], 53: ['Llovizna', '🌦️'], 55: ['Llovizna intensa', '🌧️'],
-  61: ['Lluvia débil', '🌦️'], 63: ['Lluvia', '🌧️'], 65: ['Lluvia fuerte', '🌧️'], 66: ['Lluvia helada', '🌧️'], 67: ['Lluvia helada fuerte', '🌧️'],
-  71: ['Nieve débil', '🌨️'], 73: ['Nieve', '🌨️'], 75: ['Nieve fuerte', '❄️'], 80: ['Chubascos', '🌦️'], 81: ['Chubascos', '🌧️'], 82: ['Chubascos fuertes', '⛈️'],
-  95: ['Tormenta', '⛈️'], 96: ['Tormenta con granizo', '⛈️'], 99: ['Tormenta con granizo', '⛈️'],
+  0: [t("Despejado"), '☀️'], 1: [t("Poco nuboso"), '🌤️'], 2: [t("Nubes y claros"), '⛅'], 3: [t("Cubierto"), '☁️'],
+  45: [t("Niebla"), '🌫️'], 48: [t("Niebla con escarcha"), '🌫️'], 51: [t("Llovizna débil"), '🌦️'], 53: [t("Llovizna"), '🌦️'], 55: [t("Llovizna intensa"), '🌧️'],
+  61: [t("Lluvia débil"), '🌦️'], 63: [t("Lluvia"), '🌧️'], 65: [t("Lluvia fuerte"), '🌧️'], 66: [t("Lluvia helada"), '🌧️'], 67: [t("Lluvia helada fuerte"), '🌧️'],
+  71: [t("Nieve débil"), '🌨️'], 73: [t("Nieve"), '🌨️'], 75: [t("Nieve fuerte"), '❄️'], 80: [t("Chubascos"), '🌦️'], 81: [t("Chubascos"), '🌧️'], 82: [t("Chubascos fuertes"), '⛈️'],
+  95: [t("Tormenta"), '⛈️'], 96: [t("Tormenta con granizo"), '⛈️'], 99: [t("Tormenta con granizo"), '⛈️'],
 };
 export const wxText = (c) => CODES[c]?.[0] || '—';
+// Motivos del semáforo («viento 16 kn», «olas 1.4 m», «tormenta»…) en el idioma de la app
+const REASON_WORDS = { viento: t('motivo:viento'), rachas: t('motivo:rachas'), olas: t('motivo:olas'), tormenta: t('motivo:tormenta'), niebla: t('motivo:niebla') };
+export const wxReasons = (list) => (list || []).map((r) => { const [w, ...rest] = r.split(' '); const tr = REASON_WORDS[w]; return (tr && !tr.startsWith('motivo:') ? tr : w) + (rest.length ? ' ' + rest.join(' ') : ''); }).join(', ');
 export const wxIcon = (c) => CODES[c]?.[1] || '🌡️';
-const DIRS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+const DIRS = ['N', t("NNE"), t("NE"), t("ENE"), 'E', t("ESE"), t("SE"), t("SSE"), 'S', t("SSO"), t("SO"), t("OSO"), t("O"), t("ONO"), t("NO"), t("NNO")];
 export const dirName = (deg) => (deg == null ? '' : DIRS[Math.round(deg / 22.5) % 16]);
 // Flecha hacia donde va el viento/ola (el dato indica de dónde viene)
-export const Arrow = ({ deg }) => (deg == null ? null : <span className="arrow" style={{ transform: `rotate(${deg + 180}deg)` }} aria-label={`De ${dirName(deg)}`}>↑</span>);
+export const Arrow = ({ deg }) => (deg == null ? null : <span className="arrow" style={{ transform: `rotate(${deg + 180}deg)` }} aria-label={t("De {0}", dirName(deg))}>↑</span>);
 export const beaufort = (kn) => [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64].findIndex((x) => kn < x) === -1 ? 12 : [1, 4, 7, 11, 17, 22, 28, 34, 41, 48, 56, 64].findIndex((x) => kn < x);
 
 export function WxBadge({ status, short }) {
@@ -46,11 +50,11 @@ export function WeatherStrip({ date }) {
       <span>
         <b>{WX_STATUS[(today ? wx.current : day).status]?.label}</b>
         <small>
-          {today ? 'Ahora' : 'Previsión 10–19 h'}: viento {Math.round(c.wind)} kn {dirName(c.wind_dir)}{c.gust ? `, rachas ${Math.round(c.gust)}` : ''}
-          {c.wave != null && ` · olas ${c.wave.toFixed(1)} m`}
+          {today ? t("Ahora") : t("Previsión 10–19 h")}{t(": viento")} {Math.round(c.wind)} kn {dirName(c.wind_dir)}{c.gust ? t(", rachas {0}", Math.round(c.gust)) : ''}
+          {c.wave != null && t(" · olas {0} m", c.wave.toFixed(1))}
         </small>
       </span>
-      <span className="muted">Ver mar ›</span> <Info k="inicio.wx" />
+      <span className="muted">{t("Ver mar ›")}</span> <Info k="inicio.wx" />
     </a>
   );
 }

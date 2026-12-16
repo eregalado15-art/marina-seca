@@ -1,6 +1,7 @@
 import { useEffect, useState, createContext, useContext, lazy, Suspense } from 'react';
 import { Routes, Route, NavLink, useNavigate, Navigate, useLocation } from 'react-router-dom';
 import { api } from './api.js';
+import { LangSwitch } from './ui.jsx';
 import Login from './pages/Login.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Launches from './pages/Launches.jsx';
@@ -17,6 +18,7 @@ import Authorized from './pages/Authorized.jsx';
 import Documents from './pages/Documents.jsx';
 import Sea from './pages/Sea.jsx';
 import Help from './pages/Help.jsx';
+import { t } from './i18n.js';
 
 // Fondo de mar animado, uno solo para toda la app (no se recarga al cambiar de página)
 const SeaBackground = lazy(() => import('./SeaBackground.jsx'));
@@ -28,20 +30,20 @@ const AuthCtx = createContext(null);
 export const useAuth = () => useContext(AuthCtx);
 
 const NAV = [
-  ['/', 'Inicio', '⌂', true],
-  ['/botaduras', 'Botaduras', '⚓', true],
-  ['/mar', 'Estado del mar', '🌊', false],
-  ['/clientes', 'Clientes', '👤', true],
-  ['/autorizados', 'Autorizados', '🪪', false],
-  ['/documentacion', 'Documentación', '🗂', false],
-  ['/plazas', 'Plazas', '▦', false],
-  ['/contratos', 'Contratos', '📄', false],
-  ['/cobros', 'Cobros', '€', true],
-  ['/morosos', 'Morosos', '⚠', false],
-  ['/incidencias', 'Incidencias', '✚', false],
-  ['/estadisticas', 'Estadísticas', '📊', false],
-  ['/ajustes', 'Ajustes', '⚙', false],
-  ['/ayuda', 'Ayuda y formación', '❓', false],
+  ['/', t("Inicio"), '⌂', true],
+  ['/botaduras', t("Botaduras"), '⚓', true],
+  ['/mar', t("Estado del mar"), '🌊', false],
+  ['/clientes', t("Clientes"), '👤', true],
+  ['/autorizados', t("Autorizados"), '🪪', false],
+  ['/documentacion', t("Documentación"), '🗂', false],
+  ['/plazas', t("Plazas"), '▦', false],
+  ['/contratos', t("Contratos"), '📄', false],
+  ['/cobros', t("Cobros"), '€', true],
+  ['/morosos', t("Morosos"), '⚠', false],
+  ['/incidencias', t("Incidencias"), '✚', false],
+  ['/estadisticas', t("Estadísticas"), '📊', false],
+  ['/ajustes', t("Ajustes"), '⚙', false],
+  ['/ayuda', t("Ayuda y formación"), '❓', false],
 ];
 
 export default function App() {
@@ -59,7 +61,7 @@ export default function App() {
 
   // El fondo va siempre en la misma posición del árbol: no se recrea al entrar ni al cambiar de página
   const variant = !user || loc.pathname === '/' ? 'dark' : 'light';
-  if (user === undefined) return <><SeaLayer variant={variant} /><div className="empty">Cargando…</div></>;
+  if (user === undefined) return <><SeaLayer variant={variant} /><div className="empty">{t("Cargando…")}</div></>;
   if (!user) return <><SeaLayer variant={variant} /><Login onLogin={setUser} /></>;
 
   const logout = async () => { await api.post('/auth/logout'); setUser(null); nav('/'); };
@@ -74,15 +76,16 @@ export default function App() {
               <NavLink key={to} to={to} end={to === '/'}><span className="ni">{icon}</span>{label}</NavLink>
             ))}
           </nav>
+          <div className="side-lang"><span>🌐</span><LangSwitch dark /></div>
           <div className="me">
-            <span>{user.name}<small>{user.role === 'admin' ? 'Administrador' : 'Personal'}</small></span>
-            <button className="link" onClick={logout}>Salir</button>
+            <span>{user.name}<small>{user.role === 'admin' ? t("Administrador") : t("Personal")}</small></span>
+            <button className="link" onClick={logout}>{t("Salir")}</button>
           </div>
         </aside>
         {menu && <div className="scrim" onClick={() => setMenu(false)} />}
         <main>
           <div className="topbar">
-            <button className="icon-btn" onClick={() => setMenu(true)} aria-label="Menú">☰</button>
+            <button className="icon-btn" onClick={() => setMenu(true)} aria-label={t("Menú")}>☰</button>
             <span>Marina seca</span>
           </div>
           <Routes>
@@ -112,7 +115,7 @@ export default function App() {
           {NAV.filter((n) => n[3]).map(([to, label, icon]) => (
             <NavLink key={to} to={to} end={to === '/'}><span className="ni">{icon}</span>{label}</NavLink>
           ))}
-          <button onClick={() => setMenu(true)}><span className="ni">☰</span>Más</button>
+          <button onClick={() => setMenu(true)}><span className="ni">☰</span>{t("Más")}</button>
         </nav>
       </div>
     </AuthCtx.Provider></>

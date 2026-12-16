@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, createContext, useContext } from 'react';
 import Info from './info.jsx';
+import { t, lang, setLang } from './i18n.js';
 export { Info };
 
 // ---------- Datos remotos ----------
@@ -22,8 +23,8 @@ export function useData(loader, deps = []) {
 // Refresco periódico para que varios usuarios vean los cambios de los demás
 export function usePolling(fn, ms = 20000) {
   useEffect(() => {
-    const t = setInterval(() => { if (document.visibilityState === 'visible') fn(); }, ms);
-    return () => clearInterval(t);
+    const timer = setInterval(() => { if (document.visibilityState === 'visible') fn(); }, ms);
+    return () => clearInterval(timer);
   }, [fn, ms]);
 }
 
@@ -41,7 +42,7 @@ export function ToastProvider({ children }) {
     <ToastCtx.Provider value={push}>
       {children}
       <div className="toasts" role="status">
-        {items.map((t) => <div key={t.id} className={`toast ${t.kind}`}>{t.msg}</div>)}
+        {items.map((x) => <div key={x.id} className={`toast ${x.kind}`}>{x.msg}</div>)}
       </div>
     </ToastCtx.Provider>
   );
@@ -57,7 +58,7 @@ export function Modal({ title, onClose, children, footer, wide }) {
   return (
     <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-label={title}>
-        <header><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Cerrar">✕</button></header>
+        <header><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label={t("Cerrar")}>✕</button></header>
         <div className="modal-body">{children}</div>
         {footer && <footer>{footer}</footer>}
       </div>
@@ -88,11 +89,11 @@ export function bindCheck(form, setForm) {
 }
 
 export const STATUS_LABEL = {
-  pendiente: 'Pendiente', parcial: 'Pago parcial', pagado: 'Pagado', anulado: 'Anulado',
-  borrador: 'Borrador', enviado: 'Enviado', firmado: 'Firmado', cancelado: 'Cancelado', finalizado: 'Finalizado',
-  confirmada: 'Confirmada', en_agua: 'En el agua', finalizada: 'Finalizada', cancelada: 'Cancelada', no_presentado: 'No presentado',
-  abierta: 'Abierta', en_curso: 'En curso', cerrada: 'Cerrada',
-  disponible: 'Disponible', bloqueada: 'Bloqueada', propia: 'Propia', taller: 'Taller',
+  pendiente: t("Pendiente"), parcial: t("Pago parcial"), pagado: t("Pagado"), anulado: t("Anulado"),
+  borrador: t("Borrador"), enviado: t("Enviado"), firmado: t("Firmado"), cancelado: t("Cancelado"), finalizado: t("Finalizado"),
+  confirmada: t("Confirmada"), en_agua: t("En el agua"), finalizada: t("Finalizada"), cancelada: t("Cancelada"), no_presentado: t("No presentado"),
+  abierta: t("Abierta"), en_curso: t("En curso"), cerrada: t("Cerrada"),
+  disponible: t("Disponible"), bloqueada: t("Bloqueada"), propia: t("Propia"), taller: t("Taller"),
 };
 const STATUS_KIND = {
   good: 'good', warn: 'warn', bad: 'bad', muted: 'muted',
@@ -103,13 +104,13 @@ const STATUS_KIND = {
 export const Badge = ({ s, children }) => <span className={`badge ${STATUS_KIND[s] || 'muted'}`}>{children || STATUS_LABEL[s] || s}</span>;
 
 export const INCIDENT_TYPES = {
-  accidente: 'Accidente', dano: 'Daño', infraccion_leve: 'Infracción leve', infraccion_grave: 'Infracción grave', averia: 'Avería', otro: 'Otro',
+  accidente: t("Accidente"), dano: t("Daño"), infraccion_leve: t("Infracción leve"), infraccion_grave: t("Infracción grave"), averia: t("Avería"), otro: t("Otro"),
 };
-export const PAYMENT_METHODS = { transferencia: 'Transferencia', tarjeta: 'Tarjeta', domiciliacion: 'Domiciliación', efectivo: 'Efectivo', bizum: 'Bizum' };
-export const CHANNELS = { telefono: 'Teléfono', whatsapp: 'WhatsApp', presencial: 'Presencial', email: 'Email', web: 'Formulario web' };
+export const PAYMENT_METHODS = { transferencia: t("Transferencia"), tarjeta: t("Tarjeta"), domiciliacion: t("Domiciliación"), efectivo: t("Efectivo"), bizum: 'Bizum' };
+export const CHANNELS = { telefono: t("Teléfono"), whatsapp: 'WhatsApp', presencial: t("Presencial"), email: 'Email', web: t("Formulario web") };
 
 export function Empty({ children }) { return <div className="empty">{children}</div>; }
-export function Loading() { return <div className="empty">Cargando…</div>; }
+export function Loading() { return <div className="empty">{t("Cargando…")}</div>; }
 export function ErrorBox({ error }) { return error ? <div className="error-box">{error}</div> : null; }
 
 export function Stat({ label, value, sub, tone, onClick, info }) {
@@ -132,12 +133,12 @@ export function ClientPicker({ clients, value, onChange, autoFocus }) {
   if (sel) return (
     <div className="picked">
       <span>{sel.first_name} {sel.last_name} {sel.boats && <small>· {sel.boats}</small>}</span>
-      <button type="button" className="link" onClick={() => onChange(null)}>Cambiar</button>
+      <button type="button" className="link" onClick={() => onChange(null)}>{t("Cambiar")}</button>
     </div>
   );
   return (
     <div className="picker">
-      <input autoFocus={autoFocus} placeholder="Buscar por nombre, DNI, teléfono, matrícula o plaza…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input autoFocus={autoFocus} placeholder={t("Buscar por nombre, DNI, teléfono, matrícula o plaza…")} value={q} onChange={(e) => setQ(e.target.value)} />
       {list.length > 0 && (
         <ul>
           {list.map((c) => (
@@ -209,6 +210,17 @@ export function HBars({ rows, format = (v) => v, color = 'var(--series-1)' }) {
           <span className="hbar-track"><span style={{ width: `${(r.value / max) * 100}%`, background: r.color || color }} /></span>
           <span className="hbar-value">{format(r.value)}</span>
         </div>
+      ))}
+    </div>
+  );
+}
+
+// Selector de idioma ES / EN (se guarda en este dispositivo)
+export function LangSwitch({ dark }) {
+  return (
+    <div className={`lang-switch ${dark ? 'dark' : ''}`} role="group" aria-label={t('Idioma')}>
+      {[['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([k, l, title]) => (
+        <button key={k} type="button" className={lang === k ? 'on' : ''} aria-pressed={lang === k} title={title} onClick={() => setLang(k)}>{l}</button>
       ))}
     </div>
   );

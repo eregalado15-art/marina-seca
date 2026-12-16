@@ -2,60 +2,61 @@
 import { useState, useMemo } from 'react';
 import { api, eur, todayISO } from './api.js';
 import { Modal, Field, ErrorBox, useData, ClientPicker, PAYMENT_METHODS, INCIDENT_TYPES } from './ui.jsx';
+import { t } from './i18n.js';
 
-export const WINTER = { desinvernada: 'Sin invernar', invernada: 'Invernada', no_aplica: 'No aplica' };
+export const WINTER = { desinvernada: t("Sin invernar"), invernada: t("Invernada"), no_aplica: t("No aplica") };
 
 export function ClientFields({ f, set }) {
-  const t = (k, type = 'text') => ({ value: f[k] ?? '', type, onChange: (e) => set({ ...f, [k]: e.target.value }) });
+  const fld = (k, type = 'text') => ({ value: f[k] ?? '', type, onChange: (e) => set({ ...f, [k]: e.target.value }) });
   const c = (k) => ({ type: 'checkbox', checked: !!f[k], onChange: (e) => set({ ...f, [k]: e.target.checked ? 1 : 0 }) });
   return (
     <>
-      <Field label="Nombre *"><input {...t('first_name')} required /></Field>
-      <Field label="Apellidos"><input {...t('last_name')} /></Field>
-      <Field label="DNI / NIE / CIF"><input {...t('dni')} /></Field>
-      <Field label="Teléfono"><input {...t('phone', 'tel')} /></Field>
-      <Field label="Email"><input {...t('email', 'email')} /></Field>
-      <Field label="Tipo">
-        <select {...t('kind')}><option value="cliente">Particular</option><option value="empresa">Empresa</option><option value="propia">Propia (de la marina)</option></select>
+      <Field label={t("Nombre *")}><input {...fld('first_name')} required /></Field>
+      <Field label={t("Apellidos")}><input {...fld('last_name')} /></Field>
+      <Field label={t("DNI / NIE / CIF")}><input {...fld('dni')} /></Field>
+      <Field label={t("Teléfono")}><input {...fld('phone', 'tel')} /></Field>
+      <Field label="Email"><input {...fld('email', 'email')} /></Field>
+      <Field label={t("Tipo")}>
+        <select {...fld('kind')}><option value="cliente">{t("Particular")}</option><option value="empresa">{t("Empresa")}</option><option value="propia">{t("Propia (de la marina)")}</option></select>
       </Field>
-      <Field label="Dirección" span={2}><input {...t('address')} /></Field>
-      <Field label="Contacto emergencia 1"><input {...t('emergency1')} placeholder="Nombre y teléfono" /></Field>
-      <Field label="Contacto emergencia 2"><input {...t('emergency2')} /></Field>
-      <Field label="Forma de pago">
-        <select {...t('payment_method')}>{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <Field label={t("Dirección")} span={2}><input {...fld('address')} /></Field>
+      <Field label={t("Contacto emergencia 1")}><input {...fld('emergency1')} placeholder={t("Nombre y teléfono")} /></Field>
+      <Field label={t("Contacto emergencia 2")}><input {...fld('emergency2')} /></Field>
+      <Field label={t("Forma de pago")}>
+        <select {...fld('payment_method')}>{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       </Field>
-      <Field label="IBAN"><input {...t('iban')} /></Field>
+      <Field label="IBAN"><input {...fld('iban')} /></Field>
       <div className="field span-2" style={{ flexDirection: 'row', gap: 18 }}>
-        <label className="check"><input {...c('comm_email')} /> Comunicaciones por email</label>
-        <label className="check"><input {...c('comm_whatsapp')} /> Grupo de WhatsApp</label>
+        <label className="check"><input {...c('comm_email')} /> {t("Comunicaciones por email")}</label>
+        <label className="check"><input {...c('comm_whatsapp')} /> {t("Grupo de WhatsApp")}</label>
       </div>
-      <Field label="Notas" span={2}><textarea {...t('notes')} /></Field>
+      <Field label={t("Notas")} span={2}><textarea {...fld('notes')} /></Field>
     </>
   );
 }
 
 export function BoatFields({ f, set, spaces }) {
-  const t = (k, type = 'text') => ({ value: f[k] ?? '', type, onChange: (e) => set({ ...f, [k]: e.target.value }) });
+  const fld = (k, type = 'text') => ({ value: f[k] ?? '', type, onChange: (e) => set({ ...f, [k]: e.target.value }) });
   return (
     <>
-      <Field label="Marca"><input {...t('brand')} list="brands" /><datalist id="brands"><option>Yamaha</option><option>Sea-Doo</option><option>Kawasaki</option></datalist></Field>
-      <Field label="Modelo"><input {...t('model')} /></Field>
-      <Field label="Matrícula"><input {...t('registration')} /></Field>
-      <Field label="HIN / bastidor"><input {...t('hin')} /></Field>
-      <Field label="Nº motor"><input {...t('engine_number')} /></Field>
-      <Field label="Horas de navegación"><input {...t('hours', 'number')} /></Field>
-      <Field label="Estado">
-        <select {...t('winter_state')}>{Object.entries(WINTER).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <Field label={t("Marca")}><input {...fld('brand')} list="brands" /><datalist id="brands"><option>Yamaha</option><option>Sea-Doo</option><option>Kawasaki</option></datalist></Field>
+      <Field label={t("Modelo")}><input {...fld('model')} /></Field>
+      <Field label={t("Matrícula")}><input {...fld('registration')} /></Field>
+      <Field label={t("HIN / bastidor")}><input {...fld('hin')} /></Field>
+      <Field label={t("Nº motor")}><input {...fld('engine_number')} /></Field>
+      <Field label={t("Horas de navegación")}><input {...fld('hours', 'number')} /></Field>
+      <Field label={t("Estado")}>
+        <select {...fld('winter_state')}>{Object.entries(WINTER).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       </Field>
-      <Field label="Valor aprox. de mercado (€)"><input {...t('market_value', 'number')} /></Field>
+      <Field label={t("Valor aprox. de mercado (€)")}><input {...fld('market_value', 'number')} /></Field>
       {spaces && (
-        <Field label="Plaza" span={2}>
+        <Field label={t("Plaza")} span={2}>
           <SpaceSelect spaces={spaces} value={f.space_id} onChange={(v) => set({ ...f, space_id: v })} current={f.space_id} />
         </Field>
       )}
-      <Field label="Accesorios"><input {...t('accessories')} placeholder="Funda, remolque…" /></Field>
-      <Field label="Daños observados"><input {...t('damages')} /></Field>
-      <Field label="Observaciones" span={2}><textarea {...t('notes')} /></Field>
+      <Field label={t("Accesorios")}><input {...fld('accessories')} placeholder={t("Funda, remolque…")} /></Field>
+      <Field label={t("Daños observados")}><input {...fld('damages')} /></Field>
+      <Field label={t("Observaciones")} span={2}><textarea {...fld('notes')} /></Field>
     </>
   );
 }
@@ -66,15 +67,15 @@ export function SpaceSelect({ spaces, value, onChange, current }) {
     for (const s of spaces) {
       const free = !s.boat_id && s.status === 'disponible';
       if (!free && s.id !== Number(current)) continue;
-      (m[s.zone_name || 'Sin zona'] ||= []).push(s);
+      (m[s.zone_name || t("Sin zona")] ||= []).push(s);
     }
     return m;
   }, [spaces, current]);
   return (
     <select value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
-      <option value="">— Sin plaza —</option>
+      <option value="">{t("— Sin plaza —")}</option>
       {Object.entries(byZone).map(([z, list]) => (
-        <optgroup key={z} label={`${z} (${list.length} libres)`}>
+        <optgroup key={z} label={t("{0} ({1} libres)", z, list.length)}>
           {list.map((s) => <option key={s.id} value={s.id}>{s.code}{s.label ? ` · ${s.label}` : ''}</option>)}
         </optgroup>
       ))}
@@ -100,14 +101,14 @@ export function ItemsEditor({ products, items, setItems }) {
   const total = items.reduce((s, i) => s + (Number(i.quantity) || 0) * (Number(i.unit_price) || 0), 0);
   return (
     <div className="span-2" style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <Field label="Plan de pupilaje">
+      <Field label={t("Plan de pupilaje")}>
         <select value={planItem?.product_id || ''} onChange={(e) => setPlan(e.target.value)}>
-          <option value="">— Elegir plan —</option>
+          <option value="">{t("— Elegir plan —")}</option>
           {plans.map((p) => <option key={p.id} value={p.id}>{p.name} · {eur(p.price)}</option>)}
         </select>
       </Field>
       <div>
-        <span className="muted" style={{ fontSize: '.88rem' }}>Servicios adicionales</span>
+        <span className="muted" style={{ fontSize: '.88rem' }}>{t("Servicios adicionales")}</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', marginTop: 6 }}>
           {extras.map((p) => (
             <label key={p.id} className="check"><input type="checkbox" checked={items.some((i) => i.product_id === p.id)} onChange={() => toggle(p)} /> {p.name} ({eur(p.price)})</label>
@@ -116,7 +117,7 @@ export function ItemsEditor({ products, items, setItems }) {
       </div>
       <div className="table-wrap">
         <table className="lines">
-          <thead><tr><th>Concepto</th><th className="num">Cant.</th><th className="num">Precio</th><th className="num">Importe</th><th /></tr></thead>
+          <thead><tr><th>{t("Concepto")}</th><th className="num">{t("Cant.")}</th><th className="num">{t("Precio")}</th><th className="num">{t("Importe")}</th><th /></tr></thead>
           <tbody>
             {items.map((it, i) => (
               <tr key={i}>
@@ -124,11 +125,11 @@ export function ItemsEditor({ products, items, setItems }) {
                 <td style={{ width: 70 }}><input type="number" value={it.quantity} onChange={(e) => upd(i, 'quantity', e.target.value)} /></td>
                 <td style={{ width: 110 }}><input type="number" step="0.01" value={it.unit_price} onChange={(e) => upd(i, 'unit_price', e.target.value)} /></td>
                 <td className="num">{eur((Number(it.quantity) || 0) * (Number(it.unit_price) || 0))}</td>
-                <td><button type="button" className="icon-btn" onClick={() => setItems(items.filter((_, j) => j !== i))} aria-label="Quitar">✕</button></td>
+                <td><button type="button" className="icon-btn" onClick={() => setItems(items.filter((_, j) => j !== i))} aria-label={t("Quitar")}>✕</button></td>
               </tr>
             ))}
             <tr>
-              <td colSpan={3}><button type="button" className="link" onClick={() => setItems([...items, { product_id: null, description: '', quantity: 1, unit_price: 0 }])}>+ Línea libre (otro periodo, descuento…)</button></td>
+              <td colSpan={3}><button type="button" className="link" onClick={() => setItems([...items, { product_id: null, description: '', quantity: 1, unit_price: 0 }])}>{t("+ Línea libre (otro periodo, descuento…)")}</button></td>
               <td className="num"><b>{eur(total)}</b></td><td />
             </tr>
           </tbody>
@@ -172,16 +173,16 @@ export function QuickSignup({ onClose, onSaved }) {
     finally { setBusy(false); }
   };
   return (
-    <Modal wide title="Alta rápida de cliente" onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!c.first_name || busy} onClick={save}>{busy ? 'Guardando…' : 'Dar de alta'}</button></>}>
+    <Modal wide title={t("Alta rápida de cliente")} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>{t("Cancelar")}</button><button className="btn primary" disabled={!c.first_name || busy} onClick={save}>{busy ? t("Guardando…") : t("Dar de alta")}</button></>}>
       <ErrorBox error={err} />
       <div className="form-grid">
-        <h3>Cliente</h3>
+        <h3>{t("Cliente")}</h3>
         <ClientFields f={c} set={setC} />
-        <h3>Embarcación</h3>
+        <h3>{t("Embarcación")}</h3>
         <BoatFields f={b} set={setB} spaces={spaces.data || []} />
-        <h3>Contrato</h3>
-        <label className="check span-2" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={withContract} onChange={(e) => setWithContract(e.target.checked)} /> Crear el contrato de la temporada {settings.data?.season} (queda en borrador hasta que se firme)</label>
+        <h3>{t("Contrato")}</h3>
+        <label className="check span-2" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={withContract} onChange={(e) => setWithContract(e.target.checked)} /> {t("Crear el contrato de la temporada")} {settings.data?.season} {t("(queda en borrador hasta que se firme)")}</label>
         {withContract && products.data && <ItemsEditor products={products.data} items={items} setItems={setItems} />}
       </div>
     </Modal>
@@ -209,36 +210,36 @@ export function ContractEditor({ contract, clientId, onClose, onSaved }) {
     } catch (e) { setErr(e.message); }
   };
   return (
-    <Modal wide title={contract ? `Contrato ${contract.number}` : 'Nuevo contrato'} onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!f.client_id} onClick={save}>Guardar</button></>}>
+    <Modal wide title={contract ? t("Contrato {0}", contract.number) : t("Nuevo contrato")} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>{t("Cancelar")}</button><button className="btn primary" disabled={!f.client_id} onClick={save}>{t("Guardar")}</button></>}>
       <ErrorBox error={err} />
       <div className="form-grid">
-        <Field label="Cliente" span={2}>
+        <Field label={t("Cliente")} span={2}>
           <ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ ...f, client_id: id, boat_id: null })} />
         </Field>
-        <Field label="Embarcación">
+        <Field label={t("Embarcación")}>
           <select value={f.boat_id || ''} onChange={(e) => setF({ ...f, boat_id: Number(e.target.value) || null })}>
-            <option value="">{myBoats.length ? '— La primera del cliente —' : '— El cliente no tiene embarcaciones —'}</option>
+            <option value="">{myBoats.length ? t("— La primera del cliente —") : t("— El cliente no tiene embarcaciones —")}</option>
             {myBoats.map((b) => <option key={b.id} value={b.id}>{b.brand} {b.model} · {b.registration}</option>)}
           </select>
         </Field>
-        <Field label="Plaza">
+        <Field label={t("Plaza")}>
           <SpaceSelect spaces={spaces.data || []} value={f.space_id} current={contract?.space_id} onChange={(v) => setF({ ...f, space_id: v })} />
         </Field>
-        <Field label="Temporada"><input type="number" value={f.season || season} onChange={set('season')} /></Field>
-        <Field label="Estado">
+        <Field label={t("Temporada")}><input type="number" value={f.season || season} onChange={set('season')} /></Field>
+        <Field label={t("Estado")}>
           <select value={f.status} onChange={set('status')}>
-            <option value="borrador">Borrador</option><option value="enviado">Enviado al cliente</option><option value="firmado">Firmado</option><option value="finalizado">Finalizado</option><option value="cancelado">Cancelado</option>
+            <option value="borrador">{t("Borrador")}</option><option value="enviado">{t("Enviado al cliente")}</option><option value="firmado">{t("Firmado")}</option><option value="finalizado">{t("Finalizado")}</option><option value="cancelado">{t("Cancelado")}</option>
           </select>
         </Field>
-        <Field label="Inicio"><input type="date" value={f.start_date || ''} onChange={set('start_date')} /></Field>
-        <Field label="Fin"><input type="date" value={f.end_date || ''} onChange={set('end_date')} /></Field>
-        <Field label="Forma de pago">
+        <Field label={t("Inicio")}><input type="date" value={f.start_date || ''} onChange={set('start_date')} /></Field>
+        <Field label={t("Fin")}><input type="date" value={f.end_date || ''} onChange={set('end_date')} /></Field>
+        <Field label={t("Forma de pago")}>
           <select value={f.payment_method || ''} onChange={set('payment_method')}>{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
         </Field>
-        <label className="check" style={{ alignSelf: 'end' }}><input type="checkbox" checked={!!f.docs_complete} onChange={set('docs_complete')} /> Documentación completa</label>
+        <label className="check" style={{ alignSelf: 'end' }}><input type="checkbox" checked={!!f.docs_complete} onChange={set('docs_complete')} /> {t("Documentación completa")}</label>
         {products.data && <ItemsEditor products={products.data} items={items} setItems={setItems} />}
-        <Field label="Observaciones de facturación" span={2}><textarea value={f.billing_notes || ''} onChange={set('billing_notes')} placeholder="Ej.: descuento por 2ª unidad" /></Field>
+        <Field label={t("Observaciones de facturación")} span={2}><textarea value={f.billing_notes || ''} onChange={set('billing_notes')} placeholder={t("Ej.: descuento por 2ª unidad")} /></Field>
       </div>
     </Modal>
   );
@@ -260,29 +261,29 @@ export function ChargeForm({ clientId, onClose, onSaved }) {
   };
   const list = (products.data || []).filter((p) => p.active);
   return (
-    <Modal title="Nuevo cargo / servicio extra" onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!f.client_id || !f.concept || f.amount === ''} onClick={save}>Guardar</button></>}>
+    <Modal title={t("Nuevo cargo / servicio extra")} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>{t("Cancelar")}</button><button className="btn primary" disabled={!f.client_id || !f.concept || f.amount === ''} onClick={save}>{t("Guardar")}</button></>}>
       <ErrorBox error={err} />
       <div className="form-grid">
-        {!clientId && <Field label="Cliente" span={2}><ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ ...f, client_id: id })} autoFocus /></Field>}
-        <Field label="Servicio" span={2}>
+        {!clientId && <Field label={t("Cliente")} span={2}><ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ ...f, client_id: id })} autoFocus /></Field>}
+        <Field label={t("Servicio")} span={2}>
           <select value={f.product_id} onChange={(e) => pick(e.target.value)}>
-            <option value="">— Concepto libre —</option>
-            <optgroup label="Servicios puntuales">{list.filter((p) => p.category === 'puntual').map((p) => <option key={p.id} value={p.id}>{p.name} · {eur(p.price)}/{p.unit}</option>)}</optgroup>
-            <optgroup label="Servicios de temporada">{list.filter((p) => p.category === 'extra').map((p) => <option key={p.id} value={p.id}>{p.name} · {eur(p.price)}</option>)}</optgroup>
-            <optgroup label="Planes">{list.filter((p) => p.category === 'plan').map((p) => <option key={p.id} value={p.id}>{p.name} · {eur(p.price)}</option>)}</optgroup>
+            <option value="">{t("— Concepto libre —")}</option>
+            <optgroup label={t("Servicios puntuales")}>{list.filter((p) => p.category === 'puntual').map((p) => <option key={p.id} value={p.id}>{p.name} · {eur(p.price)}/{p.unit}</option>)}</optgroup>
+            <optgroup label={t("Servicios de temporada")}>{list.filter((p) => p.category === 'extra').map((p) => <option key={p.id} value={p.id}>{p.name} · {eur(p.price)}</option>)}</optgroup>
+            <optgroup label={t("Planes")}>{list.filter((p) => p.category === 'plan').map((p) => <option key={p.id} value={p.id}>{p.name} · {eur(p.price)}</option>)}</optgroup>
           </select>
         </Field>
-        <Field label="Concepto" span={2}><input value={f.concept} onChange={(e) => setF({ ...f, concept: e.target.value })} /></Field>
-        <Field label="Cantidad"><input type="number" value={f.qty} onChange={(e) => {
+        <Field label={t("Concepto")} span={2}><input value={f.concept} onChange={(e) => setF({ ...f, concept: e.target.value })} /></Field>
+        <Field label={t("Cantidad")}><input type="number" value={f.qty} onChange={(e) => {
           const q = Number(e.target.value) || 1; const p = list.find((x) => x.id === Number(f.product_id));
           setF({ ...f, qty: e.target.value, amount: p ? p.price * q : f.amount });
         }} /></Field>
-        <Field label="Importe total (€)"><input type="number" step="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
-        <Field label="Fecha"><input type="date" value={f.issue_date} onChange={(e) => setF({ ...f, issue_date: e.target.value })} /></Field>
-        <Field label="Vencimiento" hint="Por defecto, 15 días"><input type="date" value={f.due_date || ''} onChange={(e) => setF({ ...f, due_date: e.target.value })} /></Field>
-        <label className="check span-2" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={f.paid_now} onChange={(e) => setF({ ...f, paid_now: e.target.checked })} /> Cobrado en el momento</label>
-        {f.paid_now && <Field label="Cobrado con"><select value={f.paid_method} onChange={(e) => setF({ ...f, paid_method: e.target.value })}>{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>}
+        <Field label={t("Importe total (€)")}><input type="number" step="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
+        <Field label={t("Fecha")}><input type="date" value={f.issue_date} onChange={(e) => setF({ ...f, issue_date: e.target.value })} /></Field>
+        <Field label={t("Vencimiento")} hint={t("Por defecto, 15 días")}><input type="date" value={f.due_date || ''} onChange={(e) => setF({ ...f, due_date: e.target.value })} /></Field>
+        <label className="check span-2" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={f.paid_now} onChange={(e) => setF({ ...f, paid_now: e.target.checked })} /> {t("Cobrado en el momento")}</label>
+        {f.paid_now && <Field label={t("Cobrado con")}><select value={f.paid_method} onChange={(e) => setF({ ...f, paid_method: e.target.value })}>{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>}
       </div>
     </Modal>
   );
@@ -298,18 +299,18 @@ export function PaymentForm({ charge, onClose, onSaved }) {
     catch (e) { setErr(e.message); }
   };
   return (
-    <Modal title="Registrar cobro" onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!(f.amount > 0)} onClick={save}>Registrar</button></>}>
+    <Modal title={t("Registrar cobro")} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>{t("Cancelar")}</button><button className="btn primary" disabled={!(f.amount > 0)} onClick={save}>{t("Registrar")}</button></>}>
       <ErrorBox error={err} />
-      <p style={{ marginTop: 0 }}><b>{charge.client_name}</b><br /><span className="muted">{charge.concept}</span><br />Importe {eur(charge.amount)} · pagado {eur(charge.paid)} · <b>pendiente {eur(pending)}</b></p>
+      <p style={{ marginTop: 0 }}><b>{charge.client_name}</b><br /><span className="muted">{charge.concept}</span><br />{t("Importe")} {eur(charge.amount)} {t("· pagado")} {eur(charge.paid)} · <b>{t("pendiente")} {eur(pending)}</b></p>
       <div className="form-grid">
-        <Field label="Importe cobrado (€)"><input type="number" step="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: Number(e.target.value) })} /></Field>
-        <Field label="Fecha"><input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
-        <Field label="Forma de pago"><select value={f.method} onChange={(e) => setF({ ...f, method: e.target.value })}>{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-        <Field label="Referencia"><input value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></Field>
+        <Field label={t("Importe cobrado (€)")}><input type="number" step="0.01" value={f.amount} onChange={(e) => setF({ ...f, amount: Number(e.target.value) })} /></Field>
+        <Field label={t("Fecha")}><input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
+        <Field label={t("Forma de pago")}><select value={f.method} onChange={(e) => setF({ ...f, method: e.target.value })}>{Object.entries(PAYMENT_METHODS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+        <Field label={t("Referencia")}><input value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></Field>
       </div>
       {hist.data?.length > 0 && <>
-        <h3 style={{ marginTop: 16 }}>Cobros anteriores</h3>
+        <h3 style={{ marginTop: 16 }}>{t("Cobros anteriores")}</h3>
         {hist.data.map((p) => <div key={p.id} className="muted" style={{ fontSize: '.9rem' }}>{p.date} · {eur(p.amount)} · {PAYMENT_METHODS[p.method] || p.method} {p.user_name && `· ${p.user_name}`}</div>)}
       </>}
     </Modal>
@@ -333,19 +334,19 @@ export function IncidentForm({ incident, clientId, onClose, onSaved }) {
     } catch (e) { setErr(e.message); }
   };
   return (
-    <Modal title={incident ? 'Editar incidencia' : 'Nueva incidencia'} onClose={onClose}
-      footer={<><button className="btn" onClick={onClose}>Cancelar</button><button className="btn primary" disabled={!f.title} onClick={save}>Guardar</button></>}>
+    <Modal title={incident ? t("Editar incidencia") : t("Nueva incidencia")} onClose={onClose}
+      footer={<><button className="btn" onClick={onClose}>{t("Cancelar")}</button><button className="btn primary" disabled={!f.title} onClick={save}>{t("Guardar")}</button></>}>
       <ErrorBox error={err} />
       <div className="form-grid">
-        <Field label="Tipo"><select value={f.type} onChange={set('type')}>{Object.entries(INCIDENT_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-        <Field label="Fecha y hora"><input type="datetime-local" value={f.date || ''} onChange={set('date')} /></Field>
-        <Field label="Cliente (opcional)" span={2}><ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ ...f, client_id: id, boat_id: null })} /></Field>
-        {myBoats.length > 1 && <Field label="Embarcación" span={2}><select value={f.boat_id || ''} onChange={set('boat_id')}>{myBoats.map((b) => <option key={b.id} value={b.id}>{b.brand} {b.model} · {b.registration}</option>)}</select></Field>}
-        <Field label="Título *" span={2}><input value={f.title} onChange={set('title')} placeholder="Ej.: golpe contra pantalán" /></Field>
-        <Field label="Descripción" span={2}><textarea value={f.description || ''} onChange={set('description')} placeholder="Qué pasó, testigos, daños, fotos tomadas…" /></Field>
-        <Field label="Coste estimado (€)"><input type="number" value={f.cost ?? ''} onChange={set('cost')} /></Field>
-        <Field label="Estado"><select value={f.status} onChange={set('status')}><option value="abierta">Abierta</option><option value="en_curso">En curso</option><option value="cerrada">Cerrada</option></select></Field>
-        <label className="check span-2" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={!!f.notified} onChange={set('notified')} /> Notificado por escrito al cliente</label>
+        <Field label={t("Tipo")}><select value={f.type} onChange={set('type')}>{Object.entries(INCIDENT_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
+        <Field label={t("Fecha y hora")}><input type="datetime-local" value={f.date || ''} onChange={set('date')} /></Field>
+        <Field label={t("Cliente (opcional)")} span={2}><ClientPicker clients={clients.data || []} value={f.client_id} onChange={(id) => setF({ ...f, client_id: id, boat_id: null })} /></Field>
+        {myBoats.length > 1 && <Field label={t("Embarcación")} span={2}><select value={f.boat_id || ''} onChange={set('boat_id')}>{myBoats.map((b) => <option key={b.id} value={b.id}>{b.brand} {b.model} · {b.registration}</option>)}</select></Field>}
+        <Field label={t("Título *")} span={2}><input value={f.title} onChange={set('title')} placeholder={t("Ej.: golpe contra pantalán")} /></Field>
+        <Field label={t("Descripción")} span={2}><textarea value={f.description || ''} onChange={set('description')} placeholder={t("Qué pasó, testigos, daños, fotos tomadas…")} /></Field>
+        <Field label={t("Coste estimado (€)")}><input type="number" value={f.cost ?? ''} onChange={set('cost')} /></Field>
+        <Field label={t("Estado")}><select value={f.status} onChange={set('status')}><option value="abierta">{t("Abierta")}</option><option value="en_curso">{t("En curso")}</option><option value="cerrada">{t("Cerrada")}</option></select></Field>
+        <label className="check span-2" style={{ gridColumn: '1/-1' }}><input type="checkbox" checked={!!f.notified} onChange={set('notified')} /> {t("Notificado por escrito al cliente")}</label>
       </div>
     </Modal>
   );

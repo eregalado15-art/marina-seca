@@ -1,13 +1,17 @@
 // Genera las capturas numeradas de la ayuda (datos ficticios de la demo)
+// Uso: node scripts/helpshots.mjs [es|en]   (con la demo en :3111 y el simulador meteo en :3200)
 import { createRequire } from 'module';
 const require = createRequire(new URL('../client/', import.meta.url));
 const { chromium } = require('playwright');
-const { HELP_SECTIONS } = await import('../shared/help.js');
-const BASE = 'http://localhost:3111', OUT = new URL('../client/public/help/', import.meta.url).pathname;
+const LANG = process.argv[2] === 'en' ? 'en' : 'es';
+const { helpFor } = await import('../shared/help.js');
+const HELP_SECTIONS = helpFor(LANG).sections;
+const BASE = 'http://localhost:3111', OUT = new URL(`../client/public/help/${LANG === 'en' ? 'en/' : ''}`, import.meta.url).pathname;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 async function ctxFor(mobile) {
   const ctx = await b.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 860 }, deviceScaleFactor: mobile ? 2 : 1.25, hasTouch: mobile,
-    geolocation: { latitude: 41.2353, longitude: 1.8255 }, permissions: ['geolocation'], locale: 'es-ES', timezoneId: 'Europe/Madrid' });
+    geolocation: { latitude: 41.2353, longitude: 1.8255 }, permissions: ['geolocation'], locale: LANG === 'en' ? 'en-GB' : 'es-ES', timezoneId: 'Europe/Madrid' });
+  await ctx.addInitScript((l) => localStorage.setItem('marina_lang', l), LANG);
   await ctx.route(/open-meteo\.com|nominatim/, async (route) => {
     const u = new URL(route.request().url());
     const map = { 'api.open-meteo.com': '/v1/forecast', 'marine-api.open-meteo.com': '/v1/marine', 'geocoding-api.open-meteo.com': '/v1/search', 'nominatim.openstreetmap.org': '/reverse' };
@@ -34,9 +38,9 @@ async function mark(p, items) {
   }, items.map((x) => x.key));
 }
 const login = async (p) => {
-  await p.goto(BASE + '/'); await p.click('text=Acceso personal');
+  await p.goto(BASE + '/'); await p.click('.login-tabs button >> nth=1');
   await p.fill('input[type=email]', 'admin@marina.local'); await p.fill('input[type=password]', 'admin1234');
-  await p.click('button:has-text("Entrar")'); await p.waitForSelector('text=Actividad reciente');
+  await p.click('form button.primary'); await p.waitForSelector('.stats');
 };
 const desk = await ctxFor(false); const dp = await desk.newPage();
 const errs = []; dp.on('pageerror', (e) => errs.push(e.message));
