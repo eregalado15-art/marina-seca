@@ -3,9 +3,9 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { helpFor } from '../../../shared/help.js';
 import { t, lang } from '../i18n.js';
-const { sections: HELP_SECTIONS, title: HELP_TITLE } = helpFor(lang);
 
 export default function Help() {
+  const { sections: HELP_SECTIONS, title: HELP_TITLE } = helpFor(lang);
   const loc = useLocation();
   useEffect(() => {
     const id = decodeURIComponent(loc.hash.slice(1));

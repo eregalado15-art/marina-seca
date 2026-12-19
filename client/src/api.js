@@ -31,6 +31,10 @@ export const trServer = (s) => {
   if (s.startsWith('Atención: ')) return trPhrase(s.replace(/(Permiso de navegación|Seguro de la embarcación|DNI \/ NIE del autorizado|Licencia \/ titulación de navegación del autorizado|Autorización firmada por el titular)/g, (m) => t(m)));
   const m = s.match(/^El día debe estar entre hoy y los próximos (\d+) días$/);
   if (m) return `The day must be between today and the next ${m[1]} days`;
+  const lk = s.match(/^Acceso bloqueado por demasiados intentos fallidos\. Vuelve a intentarlo dentro de (\d+) min/);
+  if (lk) return `Access locked after too many failed attempts. Try again in ${lk[1]} min or reset your password.`;
+  const at = s.match(/^Email o contraseña incorrectos\. Te quedan (\d+) intentos/);
+  if (at) return `Wrong email or password. You have ${at[1]} attempts left before a temporary lock.`;
   return t(s);
 };
 function trData(v) {
@@ -51,8 +55,15 @@ export const eur = (n) =>
   (Number(n) || 0).toLocaleString(locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
 // El servidor guarda las marcas de tiempo en UTC ("YYYY-MM-DD HH:MM[:SS]"); las fechas sin hora son de calendario
 const parse = (s) => (s.length <= 10 ? new Date(s + 'T00:00:00') : new Date(s.replace(' ', 'T') + (/[zZ+]/.test(s.slice(10)) ? '' : 'Z')));
-export const fdate = (s) => (s ? parse(s).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' }) : '');
-export const ftime = (s) => (s ? parse(s).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '');
+// Español: 17/12/2026 · Inglés: 17 Dec 2026
+export const fdate = (s) => (s ? parse(s).toLocaleDateString(locale, lang === 'es' ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { day: '2-digit', month: 'short', year: 'numeric' }) : '');
+// Con día de la semana: «sáb 19/12/2026» · «Sat 19 Dec 2026»
+export const fday = (s) => (s ? `${parse(s).toLocaleDateString(locale, { weekday: 'short' }).replace('.', '')} ${fdate(s)}` : '');
+export const ftime = (s) => (s ? parse(s).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '');
+
+// Datos públicos de la marina (portada, horario, modo demo). Se piden una vez por visita.
+let pubInfo = null;
+export const publicInfo = (fresh) => { if (fresh || !pubInfo) pubInfo = req('GET', '/public/info').catch((e) => { pubInfo = null; throw e; }); return pubInfo; };
 export const todayISO = () => {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);

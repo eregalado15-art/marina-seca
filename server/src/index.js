@@ -9,6 +9,8 @@ import { seedBase, seedDemo } from './seed.js';
 import { contractPdf } from './pdf.js';
 import { helpPdf } from './helpdoc.js';
 import multer from 'multer';
+import nodemailer from 'nodemailer';
+import { parsePhases, normalizePhases, nowAt, openState, checkRequest, TZ } from '../../shared/schedule.js';
 import { storage } from './storage.js';
 import { getWeather, clearWeatherCache, searchPlaces, placeName, thresholds } from './weather.js';
 import { DOC_TYPES, DOC_TYPE, boatCompliance, authorizedCompliance, complianceReport, syncDocsComplete, syncClientBoats } from './docs.js';
@@ -105,16 +107,96 @@ const AUTH_STATE_LABEL = { pendiente_firma: 'sin la autorización firmada', cadu
 
 // ---------------- autenticación ----------------
 const COOKIE = 'marina_sess';
+// Bloqueo tras intentos fallidos: LOCK.max fallos seguidos (por email y por IP) bloquean el acceso LOCK.minutes minutos.
+const LOCK = { max: 5, minutes: 15 };
+const fails = new Map(); // clave -> { n, until }
+const lockKeys = (req, email) => [`e:${email}`, `i:${req.ip}`];
+const lockedFor = (keys) => Math.max(0, ...keys.map((k) => (fails.get(k)?.until || 0) - Date.now()));
+function addFail(keys) {
+  // keys[0] = email (bloquea a los 5 fallos), keys[1] = IP (a los 20: en una oficina varios comparten IP)
+  let left = LOCK.max;
+  keys.forEach((k, i) => {
+    const max = i === 0 ? LOCK.max : LOCK.max * 4;
+    const prev = fails.get(k);
+    const f = prev && !(prev.until > 0 && prev.until < Date.now()) ? prev : { n: 0 };
+    f.n += 1;
+    if (f.n >= max) { f.until = Date.now() + LOCK.minutes * 60e3; f.n = 0; }
+    fails.set(k, f);
+    left = Math.min(left, f.until > Date.now() ? 0 : i === 0 ? max - f.n : LOCK.max);
+  });
+  if (fails.size > 10000) fails.clear();
+  return left;
+}
+const lockMsg = (ms) => `Acceso bloqueado por demasiados intentos fallidos. Vuelve a intentarlo dentro de ${Math.max(1, Math.ceil(ms / 60e3))} min o recupera tu contraseña.`;
+
 app.post('/api/auth/login', wrap((req, res) => {
   const { email, password } = req.body || {};
-  const u = db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(String(email || '').trim().toLowerCase());
-  if (!u || !(bcrypt.compareSync(String(password || ''), u.password_hash) || bcrypt.compareSync(String(password || '').trim(), u.password_hash))) return bad(res, 'Email o contraseña incorrectos', 401);
+  const mail = String(email || '').trim().toLowerCase();
+  const keys = lockKeys(req, mail);
+  const locked = lockedFor(keys);
+  if (locked) return res.status(429).json({ error: lockMsg(locked), locked: true, attempts_left: 0 });
+  const u = db.prepare('SELECT * FROM users WHERE email=? AND active=1').get(mail);
+  if (!u || !(bcrypt.compareSync(String(password || ''), u.password_hash) || bcrypt.compareSync(String(password || '').trim(), u.password_hash))) {
+    const left = addFail(keys);
+    if (!left) return res.status(429).json({ error: lockMsg(LOCK.minutes * 60e3), locked: true, attempts_left: 0 });
+    return res.status(401).json({ error: left === 1 ? 'Email o contraseña incorrectos. Te queda 1 intento antes del bloqueo temporal.' : left <= 3 ? `Email o contraseña incorrectos. Te quedan ${left} intentos antes del bloqueo temporal.` : 'Email o contraseña incorrectos', attempts_left: left });
+  }
+  keys.forEach((k) => fails.delete(k));
   const token = crypto.randomBytes(32).toString('hex');
   const exp = new Date(Date.now() + 30 * 864e5).toISOString();
   db.prepare('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)').run(token, u.id, exp);
   res.cookie(COOKIE, token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 30 * 864e5 });
   return { id: u.id, name: u.name, email: u.email, role: u.role };
 }));
+// ---- recuperación de contraseña ----
+// Con SMTP_URL configurado se envía un enlace por email. Sin correo configurado, la petición
+// aparece a los administradores en Ajustes › Usuarios, que generan el enlace y lo pasan por WhatsApp.
+const mailer = process.env.SMTP_URL ? nodemailer.createTransport(process.env.SMTP_URL) : null;
+const sha = (x) => crypto.createHash('sha256').update(x).digest('hex');
+const baseUrl = (req) => process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`;
+function newResetLink(req, userId, hours) {
+  const token = crypto.randomBytes(24).toString('base64url');
+  db.prepare("UPDATE password_resets SET used_at=datetime('now') WHERE user_id=? AND token_hash IS NOT NULL AND used_at IS NULL").run(userId);
+  db.prepare('INSERT INTO password_resets(user_id,token_hash,expires_at,handled) VALUES(?,?,?,1)').run(userId, sha(token), new Date(Date.now() + hours * 36e5).toISOString());
+  return `${baseUrl(req)}/restablecer?token=${token}`;
+}
+const forgotHits = new Map();
+app.get('/api/auth/recovery-mode', (req, res) => res.json({ email: !!mailer, lock_max: LOCK.max, lock_minutes: LOCK.minutes }));
+app.post('/api/auth/forgot', wrap((req, res) => {
+  const now = Date.now();
+  const hits = (forgotHits.get(req.ip) || []).filter((x) => now - x < 36e5);
+  if (hits.length >= 5) return bad(res, 'Demasiadas peticiones. Vuelve a intentarlo más tarde.', 429);
+  hits.push(now); forgotHits.set(req.ip, hits); if (forgotHits.size > 5000) forgotHits.clear();
+  const u = db.prepare('SELECT id,name,email FROM users WHERE email=? AND active=1').get(String(req.body?.email || '').trim().toLowerCase());
+  // Misma respuesta exista o no el usuario, para no revelar qué emails tienen cuenta
+  if (!u) return { ok: true, via: mailer ? 'email' : 'admin' };
+  if (mailer) {
+    const link = newResetLink(req, u.id, 1);
+    const en = req.body?.lang === 'en';
+    mailer.sendMail({
+      from: process.env.MAIL_FROM || process.env.SMTP_FROM || 'no-reply@localhost', to: u.email,
+      subject: en ? 'Reset your password' : 'Restablecer tu contraseña',
+      text: en ? `Hi ${u.name},\n\nUse this link within 1 hour to choose a new password:\n${link}\n\nIf you did not ask for it, ignore this email.`
+        : `Hola ${u.name}:\n\nUsa este enlace en la próxima hora para elegir una contraseña nueva:\n${link}\n\nSi no lo has pedido tú, ignora este correo.`,
+    }).catch((e) => console.error('Email de recuperación:', e.message));
+  } else if (!db.prepare('SELECT id FROM password_resets WHERE user_id=? AND handled=0').get(u.id)) {
+    db.prepare('INSERT INTO password_resets(user_id) VALUES(?)').run(u.id);
+  }
+  return { ok: true, via: mailer ? 'email' : 'admin' };
+}));
+app.post('/api/auth/reset', wrap((req, res) => {
+  const r = db.prepare('SELECT * FROM password_resets WHERE token_hash=? AND used_at IS NULL').get(sha(String(req.body?.token || '')));
+  if (!r || r.expires_at < new Date().toISOString()) return bad(res, 'El enlace no es válido o ha caducado. Pide uno nuevo.');
+  const pw = String(req.body?.password || '');
+  if (pw.length < 8) return bad(res, 'La nueva contraseña debe tener al menos 8 caracteres');
+  db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(bcrypt.hashSync(pw, 10), r.user_id);
+  db.prepare("UPDATE password_resets SET used_at=datetime('now'), handled=1 WHERE user_id=? AND used_at IS NULL").run(r.user_id);
+  db.prepare('DELETE FROM sessions WHERE user_id=?').run(r.user_id);
+  const u = db.prepare('SELECT email FROM users WHERE id=?').get(r.user_id);
+  for (const [k] of fails) if (k === `e:${u.email}`) fails.delete(k);
+  return { ok: true };
+}));
+
 app.post('/api/auth/logout', wrap((req, res) => {
   db.prepare('DELETE FROM sessions WHERE token=?').run(req.cookies[COOKIE] || '');
   res.clearCookie(COOKIE);
@@ -131,10 +213,31 @@ const ipHash = (ip) => crypto.createHash('sha256').update('marina:' + ip).digest
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const addDaysISO = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
-app.get('/api/public/info', (req, res) => res.json({
-  company_name: getSetting('company_name') || 'Marina seca',
-  max_days_ahead: PUB_LIMIT.maxDaysAhead,
-}));
+const IS_DEMO = !!process.env.SEED_DEMO || process.env.DEMO_MODE === '1';
+const phases = () => parsePhases(getSetting('launch_phases'));
+const noticeH = () => Math.max(0, Number(getSetting('launch_min_notice_hours')) || 0);
+app.get('/api/public/info', (req, res) => {
+  const now = nowAt(TZ);
+  res.json({
+    name: getSetting('public_name') || getSetting('company_name') || 'Marina seca',
+    company_name: getSetting('company_name') || 'Marina seca',
+    location: getSetting('public_location') || '',
+    phone: getSetting('public_phone') || '',
+    email: getSetting('public_email') || '',
+    maps_url: getSetting('public_maps_url') || '',
+    has_privacy: !!(getSetting('public_privacy') || '').trim(),
+    phases: phases(),
+    notice_hours: noticeH(),
+    confirm_minutes: Number(getSetting('confirm_minutes')) || 30,
+    max_days_ahead: PUB_LIMIT.maxDaysAhead,
+    tz: TZ, now, state: openState(phases(), now),
+    demo: IS_DEMO,
+  });
+});
+app.get('/api/public/privacy', (req, res) => {
+  const v = { NOMBRE: getSetting('public_name') || getSetting('company_name') || '', UBICACION: getSetting('public_location') || '', TELEFONO: getSetting('public_phone') || '', EMAIL: getSetting('public_email') || getSetting('company_email') || '', EMPRESA: getSetting('company_name') || '', CIF: getSetting('company_cif') || '' };
+  res.json({ name: v.NOMBRE, text: String(getSetting('public_privacy') || '').replace(/\{\{(\w+)\}\}/g, (m, k) => v[k] ?? m) });
+});
 app.post('/api/public/launch-request', wrap((req, res) => {
   const b = req.body || {};
   // Anti-spam 1: campo trampa invisible y tiempo mínimo de relleno. A un bot se le responde "ok" sin guardar nada.
@@ -156,6 +259,8 @@ app.post('/api/public/launch-request', wrap((req, res) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(desired_date)) return bad(res, 'Elige el día');
   if (desired_date < addDaysISO(-1) || desired_date > addDaysISO(PUB_LIMIT.maxDaysAhead)) return bad(res, `El día debe estar entre hoy y los próximos ${PUB_LIMIT.maxDaysAhead} días`);
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(desired_time)) return bad(res, 'Elige la hora');
+  const outOfHours = checkRequest(desired_date, desired_time, phases(), nowAt(TZ), noticeH());
+  if (outOfHours) return bad(res, outOfHours);
   if (db.prepare("SELECT COUNT(*) n FROM web_launch_requests WHERE status='nueva'").get().n >= PUB_LIMIT.maxOpen) return bad(res, 'Ahora mismo no podemos recibir más solicitudes por la web. Llama a la marina, por favor.', 503);
 
   hits.push(now); pubHits.set(req.ip, hits);
@@ -196,18 +301,44 @@ app.post('/api/users', adminOnly, wrap((req, res) => {
   const id = insert('users', { name, email: email.trim().toLowerCase(), password_hash: bcrypt.hashSync(password, 10), role: role === 'admin' ? 'admin' : 'staff' });
   return { id };
 }));
+app.get('/api/password-requests', adminOnly, wrap(() => db.prepare(`SELECT r.id, r.user_id, r.created_at, u.name, u.email FROM password_resets r JOIN users u ON u.id=r.user_id WHERE r.handled=0 ORDER BY r.created_at`).all()));
+app.post('/api/users/:id/reset-link', adminOnly, wrap((req, res) => {
+  if (!db.prepare('SELECT id FROM users WHERE id=?').get(req.params.id)) return bad(res, 'No encontrado', 404);
+  db.prepare('UPDATE password_resets SET handled=1 WHERE user_id=? AND handled=0').run(req.params.id);
+  log(req, 'enlace de contraseña', 'users', +req.params.id);
+  return { link: newResetLink(req, +req.params.id, 24), hours: 24 };
+}));
+app.post('/api/password-requests/:id/dismiss', adminOnly, wrap((req) => { db.prepare('UPDATE password_resets SET handled=1 WHERE id=?').run(req.params.id); return { ok: true }; }));
 app.put('/api/users/:id', adminOnly, wrap((req) => {
   const d = pickFields(req.body, ['name', 'email', 'role', 'active']);
   if (req.body.password) d.password_hash = bcrypt.hashSync(req.body.password, 10);
+  if (req.body.password) db.prepare('UPDATE password_resets SET handled=1 WHERE user_id=? AND handled=0').run(req.params.id);
   update('users', req.params.id, d);
   if (d.active === 0) db.prepare('DELETE FROM sessions WHERE user_id=?').run(req.params.id);
   return { ok: true };
 }));
 
 // ---------------- ajustes ----------------
-const SETTINGS_KEYS = ['company_name', 'company_cif', 'company_address', 'company_email', 'marina_address', 'contract_city', 'season', 'overdue_days', 'launch_min_notice_hours', 'included_users', 'contract_clauses', 'contract_schedule', 'marina_lat', 'marina_lon', 'wx_wind_caution_kn', 'wx_wind_nogo_kn', 'wx_gust_nogo_kn', 'wx_wave_caution_m', 'wx_wave_nogo_m', 'weather_api_key'];
+const SETTINGS_KEYS = ['company_name', 'company_cif', 'company_address', 'company_email', 'marina_address', 'contract_city', 'season', 'overdue_days', 'launch_min_notice_hours', 'included_users', 'contract_clauses', 'contract_schedule', 'marina_lat', 'marina_lon', 'wx_wind_caution_kn', 'wx_wind_nogo_kn', 'wx_gust_nogo_kn', 'wx_wave_caution_m', 'wx_wave_nogo_m', 'weather_api_key', 'public_name', 'public_location', 'public_phone', 'public_email', 'public_maps_url', 'public_privacy', 'confirm_minutes', 'launch_phases'];
 app.get('/api/settings', wrap((req) => Object.fromEntries(SETTINGS_KEYS.map((k) => [k, k === 'weather_api_key' && req.user.role !== 'admin' ? (getSetting(k) ? '••••' : '') : getSetting(k)]).concat([['has_logo', !!getSetting('logo')]]))));
+// Horario de botaduras (fases), antelación y plazo de confirmación: los puede cambiar todo el personal
+app.put('/api/schedule', wrap((req, res) => {
+  const b = req.body || {};
+  if (b.launch_phases !== undefined) {
+    const list = normalizePhases(Array.isArray(b.launch_phases) ? b.launch_phases : null);
+    if (!list || !list.length) return bad(res, 'Revisa las fases: cada una necesita al menos un periodo de fechas y una hora de cierre posterior a la de apertura');
+    setSetting('launch_phases', JSON.stringify(list));
+  }
+  if (b.launch_min_notice_hours !== undefined) setSetting('launch_min_notice_hours', String(Math.min(72, Math.max(0, Number(b.launch_min_notice_hours) || 0))));
+  if (b.confirm_minutes !== undefined) setSetting('confirm_minutes', String(Math.min(600, Math.max(5, Number(b.confirm_minutes) || 30))));
+  log(req, 'horario de botaduras', 'settings');
+  return { ok: true };
+}));
 app.put('/api/settings', adminOnly, wrap((req) => {
+  if (req.body.launch_phases !== undefined) {
+    const list = normalizePhases(typeof req.body.launch_phases === 'string' ? (() => { try { return JSON.parse(req.body.launch_phases); } catch { return null; } })() : req.body.launch_phases);
+    req.body.launch_phases = list && list.length ? JSON.stringify(list) : undefined;
+  }
   for (const k of SETTINGS_KEYS) if (req.body[k] !== undefined) setSetting(k, String(req.body[k]));
   if (req.body.logo !== undefined) setSetting('logo', req.body.logo || '');
   clearWeatherCache();

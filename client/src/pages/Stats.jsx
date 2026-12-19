@@ -5,8 +5,8 @@ import { t, locale } from '../i18n.js';
 
 // Nombres cortos de meses y días en el idioma de la app
 const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1).replace('.', '');
-const MONTHS = [...Array(12)].map((_, i) => cap(new Date(2024, i, 15).toLocaleDateString(locale, { month: 'short' })));
-const WD = [...Array(7)].map((_, i) => cap(new Date(2024, 0, 7 + i).toLocaleDateString(locale, { weekday: 'short' })));
+const MONTHS_ = () => [...Array(12)].map((_, i) => cap(new Date(2024, i, 15).toLocaleDateString(locale, { month: 'short' })));
+const WD_ = () => [...Array(7)].map((_, i) => cap(new Date(2024, 0, 7 + i).toLocaleDateString(locale, { weekday: 'short' })));
 
 export default function Stats() {
   const settings = useData(() => api.get('/settings'));
@@ -16,6 +16,7 @@ export default function Stats() {
   if (error) return <ErrorBox error={error} />;
   if (!s) return <Loading />;
 
+  const MONTHS = MONTHS_(), WD = WD_();
   const months = MONTHS.map((label, i) => {
     const m = String(i + 1).padStart(2, '0');
     return {

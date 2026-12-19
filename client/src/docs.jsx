@@ -2,15 +2,15 @@
 import { useState, useRef } from 'react';
 import { api, fdate, todayISO } from './api.js';
 import { useData, Modal, Field, ErrorBox, Badge, useToast } from './ui.jsx';
-import { t } from './i18n.js';
+import { t, L } from './i18n.js';
 
-export const AUTH_STATE = {
-  vigente: ['good', t("Vigente")],
-  pendiente_firma: ['warn', t("Falta firma")],
-  caducada: ['bad', t("Caducada")],
-  futura: ['info', t("Aún no vigente")],
-  revocada: ['muted', t("Revocada")],
-};
+export const AUTH_STATE = L({
+  vigente: ['good', "Vigente"],
+  pendiente_firma: ['warn', "Falta firma"],
+  caducada: ['bad', "Caducada"],
+  futura: ['info', "Aún no vigente"],
+  revocada: ['muted', "Revocada"],
+});
 export const AuthBadge = ({ state }) => <Badge s={AUTH_STATE[state]?.[0] || 'muted'}>{AUTH_STATE[state]?.[1] || state}</Badge>;
 
 // Resumen de cumplimiento: { missing, expired, expiring }

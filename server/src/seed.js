@@ -1,5 +1,6 @@
 // Datos iniciales: ajustes, zonas, plazas, tarifas y usuario administrador.
 // Con SEED_DEMO=1 añade clientes, contratos, pagos, incidencias y botaduras FICTICIOS para enseñar la app.
+import { DEFAULT_PHASES } from '../../shared/schedule.js';
 import fs from 'node:fs';
 import bcrypt from 'bcryptjs';
 import path from 'node:path';
@@ -20,6 +21,21 @@ function samplePdf(text) {
   return Buffer.from(out, 'latin1');
 }
 
+const PRIVACY = [
+  '## Responsable',
+  '{{NOMBRE}} · {{UBICACION}} · {{TELEFONO}} · {{EMAIL}}',
+  '## Qué datos tratamos y para qué',
+  'Con el formulario de solicitud de botadura recogemos tu nombre, teléfono, la matrícula o plaza (si la indicas), el día y la hora que pides y tus comentarios. Los usamos solo para gestionar tu solicitud, comprobar que eres titular o persona autorizada de la embarcación y confirmártela por teléfono o WhatsApp.',
+  '## Base legal',
+  'La ejecución del contrato de pupilaje y tu propia solicitud.',
+  '## Cuánto tiempo los guardamos',
+  'Lo necesario para atender la solicitud y, después, el plazo que exijan las obligaciones legales.',
+  '## Con quién los compartimos',
+  'Con nadie, salvo obligación legal. El servicio está alojado en proveedores dentro de la Unión Europea o con garantías equivalentes.',
+  '## Tus derechos',
+  'Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {{EMAIL}}. Si no estás conforme, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).',
+].join('\n\n');
+
 const clauses = fs.readFileSync(new URL('./default-clauses.md', import.meta.url), 'utf8');
 
 const DEFAULT_SETTINGS = {
@@ -32,6 +48,15 @@ const DEFAULT_SETTINGS = {
   season: String(new Date().getFullYear()),
   overdue_days: '30',
   launch_min_notice_hours: '4',
+  // Portada pública (datos de ejemplo: cámbialos en Ajustes › Portada y horarios)
+  public_name: 'Marina Seca Costa (demo)',
+  public_location: 'Puerto deportivo, Moll de Llevant · dirección de ejemplo',
+  public_phone: '+34 600 000 000',
+  public_email: 'hola@marina-demo.example',
+  public_maps_url: '',
+  confirm_minutes: '30',
+  launch_phases: JSON.stringify(DEFAULT_PHASES),
+  public_privacy: PRIVACY,
   marina_lat: '41.2353',
   marina_lon: '1.8255',
   wx_wind_caution_kn: '12',

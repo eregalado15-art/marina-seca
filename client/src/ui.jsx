@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, createContext, useContext } from 'react';
 import Info from './info.jsx';
-import { t, lang, setLang } from './i18n.js';
+import { t, L, lang, setLang } from './i18n.js';
 export { Info };
 
 // ---------- Datos remotos ----------
@@ -88,13 +88,13 @@ export function bindCheck(form, setForm) {
   return (key) => ({ type: 'checkbox', checked: !!form[key], onChange: (e) => setForm((f) => ({ ...f, [key]: e.target.checked ? 1 : 0 })) });
 }
 
-export const STATUS_LABEL = {
-  pendiente: t("Pendiente"), parcial: t("Pago parcial"), pagado: t("Pagado"), anulado: t("Anulado"),
-  borrador: t("Borrador"), enviado: t("Enviado"), firmado: t("Firmado"), cancelado: t("Cancelado"), finalizado: t("Finalizado"),
-  confirmada: t("Confirmada"), en_agua: t("En el agua"), finalizada: t("Finalizada"), cancelada: t("Cancelada"), no_presentado: t("No presentado"),
-  abierta: t("Abierta"), en_curso: t("En curso"), cerrada: t("Cerrada"),
-  disponible: t("Disponible"), bloqueada: t("Bloqueada"), propia: t("Propia"), taller: t("Taller"),
-};
+export const STATUS_LABEL = L({
+  pendiente: "Pendiente", parcial: "Pago parcial", pagado: "Pagado", anulado: "Anulado",
+  borrador: "Borrador", enviado: "Enviado", firmado: "Firmado", cancelado: "Cancelado", finalizado: "Finalizado",
+  confirmada: "Confirmada", en_agua: "En el agua", finalizada: "Finalizada", cancelada: "Cancelada", no_presentado: "No presentado",
+  abierta: "Abierta", en_curso: "En curso", cerrada: "Cerrada",
+  disponible: "Disponible", bloqueada: "Bloqueada", propia: "Propia", taller: "Taller",
+});
 const STATUS_KIND = {
   good: 'good', warn: 'warn', bad: 'bad', muted: 'muted',
   pagado: 'good', firmado: 'good', finalizada: 'good', cerrada: 'good', finalizado: 'good',
@@ -103,11 +103,11 @@ const STATUS_KIND = {
 };
 export const Badge = ({ s, children }) => <span className={`badge ${STATUS_KIND[s] || 'muted'}`}>{children || STATUS_LABEL[s] || s}</span>;
 
-export const INCIDENT_TYPES = {
-  accidente: t("Accidente"), dano: t("Daño"), infraccion_leve: t("Infracción leve"), infraccion_grave: t("Infracción grave"), averia: t("Avería"), otro: t("Otro"),
-};
-export const PAYMENT_METHODS = { transferencia: t("Transferencia"), tarjeta: t("Tarjeta"), domiciliacion: t("Domiciliación"), efectivo: t("Efectivo"), bizum: 'Bizum' };
-export const CHANNELS = { telefono: t("Teléfono"), whatsapp: 'WhatsApp', presencial: t("Presencial"), email: 'Email', web: t("Formulario web") };
+export const INCIDENT_TYPES = L({
+  accidente: "Accidente", dano: "Daño", infraccion_leve: "Infracción leve", infraccion_grave: "Infracción grave", averia: "Avería", otro: "Otro",
+});
+export const PAYMENT_METHODS = L({ transferencia: "Transferencia", tarjeta: "Tarjeta", domiciliacion: "Domiciliación", efectivo: "Efectivo", bizum: 'Bizum' });
+export const CHANNELS = L({ telefono: "Teléfono", whatsapp: 'WhatsApp', presencial: "Presencial", email: 'Email', web: "Formulario web" });
 
 export function Empty({ children }) { return <div className="empty">{children}</div>; }
 export function Loading() { return <div className="empty">{t("Cargando…")}</div>; }

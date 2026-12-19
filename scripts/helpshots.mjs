@@ -18,6 +18,11 @@ async function ctxFor(mobile) {
     const r = await fetch('http://localhost:3200' + map[u.hostname] + u.search);
     route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: await r.text() });
   });
+  // Sin el banner de demo ni el botón flotante de notas en las capturas
+  await ctx.addInitScript(() => {
+    try { localStorage.setItem('marina_demo_banner_ok', '1'); } catch { /* */ }
+    document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.notes-btn{display:none!important}'; document.head.appendChild(st); });
+  });
   return ctx;
 }
 async function mark(p, items) {
@@ -38,8 +43,8 @@ async function mark(p, items) {
   }, items.map((x) => x.key));
 }
 const login = async (p) => {
-  await p.goto(BASE + '/'); await p.click('.login-tabs button >> nth=1');
-  await p.fill('input[type=email]', 'admin@marina.local'); await p.fill('input[type=password]', 'admin1234');
+  await p.goto(BASE + '/acceso');
+  await p.fill('input[type=email]', 'admin@marina.local'); await p.fill('.pw-wrap input', 'admin1234');
   await p.click('form button.primary'); await p.waitForSelector('.stats');
 };
 const desk = await ctxFor(false); const dp = await desk.newPage();
@@ -50,7 +55,7 @@ const fichaId = (clients.find((c) => c.overdue > 0) || clients[0]).id;
 for (const s of HELP_SECTIONS) {
   if (!s.shot) continue;
   let p = dp, ctx;
-  if (s.shot.mobile) { ctx = await ctxFor(true); p = await ctx.newPage(); await p.goto(BASE + '/solicitar-botadura'); await p.waitForTimeout(2500); }
+  if (s.shot.mobile) { ctx = await ctxFor(true); p = await ctx.newPage(); await p.goto(BASE + s.route); await p.waitForTimeout(2500); }
   else { await p.goto(BASE + s.route.replace(':id', fichaId)); await p.waitForTimeout(s.id === 'mar' || s.id === 'inicio' ? 3500 : 2000); }
   if (s.id === 'acceso') { /* marca también la pestaña de acceso */ }
   await p.evaluate(() => window.scrollTo(0, 0));

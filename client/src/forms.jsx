@@ -2,9 +2,9 @@
 import { useState, useMemo } from 'react';
 import { api, eur, todayISO } from './api.js';
 import { Modal, Field, ErrorBox, useData, ClientPicker, PAYMENT_METHODS, INCIDENT_TYPES } from './ui.jsx';
-import { t } from './i18n.js';
+import { t, L } from './i18n.js';
 
-export const WINTER = { desinvernada: t("Sin invernar"), invernada: t("Invernada"), no_aplica: t("No aplica") };
+export const WINTER = L({ desinvernada: "Sin invernar", invernada: "Invernada", no_aplica: "No aplica" });
 
 export function ClientFields({ f, set }) {
   const fld = (k, type = 'text') => ({ value: f[k] ?? '', type, onChange: (e) => set({ ...f, [k]: e.target.value }) });
