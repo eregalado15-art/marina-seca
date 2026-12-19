@@ -99,7 +99,7 @@ export function SeasonTable({ info, now }) {
           <li key={i} className={i === cur ? 'on' : ''}>
             <div className="season-name"><b>{p.name}</b>{i === cur && <span className="season-tag">{t('Vigente hoy')}</span>}</div>
             <div className="season-dates">{periodText(p.periods)}</div>
-            <div className="season-hours"><b>{p.open}–{p.close}</b> · {daysText(p.days)}</div>
+            <div className="season-hours">{p.days.length ? <><b>{p.open}–{p.close}</b> · {daysText(p.days)}</> : <b>{t('Cerrado')}</b>}</div>
           </li>
         ))}
       </ul>

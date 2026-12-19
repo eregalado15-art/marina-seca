@@ -343,4 +343,6 @@ export default {
   "Email o contraseña incorrectos. Te queda 1 intento antes del bloqueo temporal.": "Wrong email or password. You have 1 attempt left before a temporary lock.",
   "Demasiadas peticiones. Vuelve a intentarlo más tarde.": "Too many requests. Try again later.",
   "Revisa las fases: cada una necesita al menos un periodo de fechas y una hora de cierre posterior a la de apertura": "Check the phases: each needs at least one date range and a closing time after the opening time",
+  "Cerrado": "Closed",
+  "Restaurar horario del contrato": "Restore contract hours",
 };

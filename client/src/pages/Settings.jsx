@@ -329,7 +329,7 @@ function PublicSettings({ admin }) {
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0 16px' }}>
           <button type="button" className="btn" onClick={() => setPhases([...phases, { name: t("Nueva fase"), periods: [['01-01', '01-31']], open: '10:00', close: '18:00', days: [1, 2, 3, 4, 5, 6, 7] }])}>{t("+ Añadir fase")}</button>
-          <button type="button" className="btn" onClick={() => setPhases(DEFAULT_PHASES)}>{t("Restaurar ejemplo")}</button>
+          <button type="button" className="btn" onClick={() => setPhases(DEFAULT_PHASES)}>{t("Restaurar horario del contrato")}</button>
         </div>
         <div className="form-grid">
           <Field info="ajustes.notice" label={t("Antelación mínima para botadura (horas)")}><input type="number" min="0" max="72" value={f.launch_min_notice_hours ?? ''} onChange={(e) => setF({ ...f, launch_min_notice_hours: e.target.value })} /></Field>

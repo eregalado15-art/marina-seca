@@ -10,10 +10,13 @@
 export const TZ = 'Europe/Madrid';
 export const STEP_MIN = 30; // franjas de media hora
 
+// Horario de navegación del contrato 2026 (las fases más concretas van primero: manda la primera que coincide)
 export const DEFAULT_PHASES = [
-  { name: 'Temporada alta', periods: [['06-01', '09-15']], open: '09:00', close: '20:00', days: [1, 2, 3, 4, 5, 6, 7] },
-  { name: 'Temporada media', periods: [['09-16', '10-31'], ['04-01', '05-31']], open: '10:00', close: '18:00', days: [1, 2, 3, 4, 5, 6, 7] },
-  { name: 'Temporada baja', periods: [['11-01', '03-31']], open: '10:00', close: '16:00', days: [6, 7] },
+  { name: 'Julio y agosto', periods: [['07-01', '08-31']], open: '09:30', close: '20:00', days: [1, 2, 3, 4, 5, 6, 7] },
+  { name: 'Junio', periods: [['06-01', '06-30']], open: '09:30', close: '19:00', days: [2, 3, 4, 5, 6, 7] },
+  { name: 'Verano', periods: [['04-15', '09-29']], open: '10:30', close: '18:00', days: [2, 3, 4, 5, 6, 7] },
+  { name: 'Invierno', periods: [['09-30', '11-30'], ['02-01', '04-14']], open: '10:30', close: '15:30', days: [1, 2, 3, 4, 5] },
+  { name: 'Diciembre y enero: cerrado por descanso del personal', periods: [['12-01', '01-31']], open: '10:00', close: '16:00', days: [] },
 ];
 
 const HM = /^([01]\d|2[0-3]):([0-5]\d)$/;
